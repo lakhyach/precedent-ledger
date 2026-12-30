@@ -75,7 +75,6 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div className="hero-meta">4 finance agents · 1 governed memory · Built on Meko</div>
       </div>
     </section>
 
@@ -238,11 +237,6 @@ export default function Home() {
             <div className="testi-who"><b>{who}</b><span>{meta}</span></div>
           </div>)}
         </div></div>
-        <div className="testi-nav">
-          <button aria-label="Previous quote" onClick={()=>setQuote((quote+QUOTES.length-1)%QUOTES.length)}>←</button>
-          <button aria-label="Next quote" onClick={()=>setQuote((quote+1)%QUOTES.length)}>→</button>
-          <span className="testi-dots">{QUOTES.map((_,i)=><i key={i} className={i===quote?"on":""}/>)}</span>
-        </div>
       </div>
     </div></section>
 

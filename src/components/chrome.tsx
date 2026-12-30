@@ -79,7 +79,7 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
   },[pathname]);
   const memoryLabel=`Memory (${memoryCount??"…"})`;
   return <>
-    <header className={`topnav ${darkHero&&!menu?"on-dark":""}`}>
+    <header className={`topnav ${menu?"menu-open":""}`}>
       <div className="topnav-in">
         <Link className="brand" href="/" aria-label="Precedent Ledger home">Precedent Ledger<i>.</i></Link>
         <nav className="nav-links" aria-label="Primary">
@@ -89,7 +89,7 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
           <RollLink href="/memory" label={memoryLabel} active={pathname==="/memory"}/>
           <RollLink href="/contact" label="Contact" active={pathname==="/contact"}/>
         </div>
-        <button className="burger" aria-label={menu?"Close menu":"Open menu"} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?"✕":"☰"}</button>
+        <button className={`burger ${menu?"open":""}`} aria-label={menu?"Close menu":"Open menu"} aria-expanded={menu} onClick={()=>setMenu(!menu)}><span/><span/><span/></button>
       </div>
       {menu&&<nav className="mobile-menu" aria-label="Mobile">
         {[...NAV,["/memory",memoryLabel],["/benchmarks","Benchmarks"],["/why-meko","Why Meko"],["/api","API"],["/contact","Contact"]].map(([h,l])=><Link key={h} href={h}>{l}</Link>)}
@@ -154,7 +154,7 @@ export function CardArt({i}:{i:number}) {
 }
 
 export function AgentIcon({id}:{id:string}) {
-  const c={fill:"none",stroke:"currentColor",strokeWidth:2.4,strokeLinecap:"round" as const,strokeLinejoin:"round" as const};
+  const c={fill:"none",stroke:"currentColor",strokeWidth:1.6,strokeLinecap:"round" as const,strokeLinejoin:"round" as const};
   if(id==="intake") return <svg viewBox="0 0 64 64" aria-hidden="true"><path {...c} d="M8 44 16 16h32l8 28v10H8Z"/><path {...c} d="M8 44h14l4 7h12l4-7h14M32 4v18M22 14l10 10 10-10"/></svg>;
   if(id==="reconciliation") return <svg viewBox="0 0 64 64" aria-hidden="true"><path {...c} d="M32 8v40M14 56h36M32 16H12m20 0h20"/><path {...c} d="M12 16 5 32h14ZM52 16l-7 16h14Z"/><path {...c} d="M5 32a7 7 0 0 0 14 0M45 32a7 7 0 0 0 14 0"/><circle cx="32" cy="9" r="3.5" {...c}/></svg>;
   if(id==="client-memory") return <svg viewBox="0 0 64 64" aria-hidden="true"><path {...c} d="M32 16c-5-6-14-8-22-5v40c8-3 17-1 22 5 5-6 14-8 22-5V11c-8-3-17-1-22 5Z"/><path {...c} d="M32 16v40M17 20c3-1 7 0 10 1M17 29c3-1 7 0 10 1M37 21c3-1 7-2 10-1M37 30c3-1 7-2 10-1"/></svg>;

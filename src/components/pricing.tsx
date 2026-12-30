@@ -4,17 +4,17 @@ import Link from "next/link";
  *  anchored bottom-left. Whole card links onward; feature detail is
  *  listed beneath the grid on the pricing page. */
 export const TIERS = [
-  ["Pilot", "$399", "Impeccable governed record-keeping for one finance workflow — every fact sourced, approved and sealed.", ["4 agents, 1 shared memory", "Human promotion approvals", "Decision packets + trace", "Seeded benchmark report"]],
-  ["Studio", "$1,249", "Expert memory governance for teams whose agents touch client money weekly, with quarantine built in.", ["Everything in Pilot", "Quarantine + re-verification flow", "API access to state & decisions", "Meko workspace integration"]],
-  ["Firm", "$3,875", "In-depth governed memory across clients, so every agent decision can be audited long after it was made.", ["Everything in Studio", "Per-client memory partitions", "Auditor seats & exports", "Priority support"]],
+  ["Pilot", "₹2,999", "One finance workflow, governed end to end — teach the correction once and prove it on every reminder.", ["1 workspace · 4 agents, 1 shared memory", "Human promotion approvals", "Stale-fact blocking + decision packets", "Seeded benchmark report"]],
+  ["Studio", "₹7,999", "For teams whose agents touch client money weekly — quarantine, re-verification and API access built in.", ["Everything in Pilot", "Up to 5 client workspaces", "Bank-change quarantine + re-verification", "API + Meko workspace integration"]],
+  ["Firm", "₹19,999", "Governed memory across every client, so any agent decision can be audited long after it was made.", ["Everything in Studio", "Unlimited client memory partitions", "Auditor seats, exports & replay", "Priority support"]],
 ] as const;
 
 export function PricingCards({ href = "/run" }: { href?: string }) {
   return (
     <div className="price-grid">
       {TIERS.map(([tier, amount, desc], i) => (
-        <Link className={`price rv d${i}`} href={href} key={tier} aria-label={`${tier} plan, ${amount} per year`}>
-          <span className="amount">{amount}<small>/Yr</small></span>
+        <Link className={`price rv d${i}`} href={href} key={tier} aria-label={`${tier} plan, ${amount} per month`}>
+          <span className="amount">{amount}<small>/Mo</small></span>
           <span className="price-bottom"><h3>{tier}</h3><p>{desc}</p></span>
         </Link>
       ))}
