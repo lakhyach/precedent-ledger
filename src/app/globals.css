@@ -264,3 +264,28 @@ footer{padding-bottom:58px}.foot-dashes{bottom:8px;width:180px;opacity:.85}
 /* v11 footer links straight line */
 .foot-links{align-items:baseline;flex-wrap:nowrap}
 .foot-links a,.foot-links button{font:inherit;font-size:12.5px;line-height:1.4;display:inline-flex;align-items:baseline;margin:0;vertical-align:baseline;white-space:nowrap;cursor:pointer}
+
+/* multi-page: shared chrome + page sections matching homepage */
+.nav-active{background:var(--panel);color:#fff;box-shadow:inset 3px 0 var(--green)}
+.side-card-link{color:var(--green);font-weight:700}
+.page-hero{position:relative;padding:52px 6vw 90px;overflow:hidden}
+.page-hero h1{font-size:clamp(30px,3vw,44px);line-height:1.18;margin:10px 0 16px;max-width:640px}
+.page-hero p{color:#c9ccd6;max-width:600px}
+.page-arcs{right:-120px;bottom:-210px;width:560px;opacity:.9}
+.page-cta{display:inline-block;margin-top:10px}
+.page-section{padding:10px 6vw 80px;position:relative;z-index:1}
+.page-h2{font-size:24px;margin:44px 0 18px}
+.page-panel{margin:0;min-height:0}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:#252830;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:700;text-transform:capitalize}
+.chip.active{background:var(--green);color:#06280f;border-color:var(--green)}
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.static-card{margin-top:26px}
+.page-grid{margin-bottom:18px}
+.page-detail{grid-column:auto;margin-bottom:8px}
+.page-note{color:var(--muted);margin-top:26px}
+.page-console{padding-top:10px;text-align:left}
+.page-tiles{padding-top:56px}
+@media(max-width:1050px){.card-grid{grid-template-columns:1fr}}
+.page-arcs-wrap{overflow:hidden}
+.page-arcs-wrap .green-arcs{top:auto;bottom:-560px;opacity:.55}
