@@ -40,7 +40,7 @@ export const PHOTO_META:{src:string;alt:string}[]=[
  {src:px(8970693),alt:"Pricing formula document beside a laptop and calculator"},
  {src:px(7643760),alt:"Colleagues in conversation during a meeting"},
  {src:px(5833747),alt:"Multiple monitors displaying charts and data analysis"},
- {src:px(5242012),alt:"Computer screen displaying software code"},
+ {src:px(546819),alt:"Programming code displayed across computer screens"},
  {src:px(7109314),alt:"Laptop with financial graphs beside documents"},
  {src:px(35639340),alt:"Long classical corridor with marble columns"},
  {src:px(36329791),alt:"Carved classical column capital in stone"},
