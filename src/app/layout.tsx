@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { MotionFX } from "@/components/motion";
+import { Loader, MotionFX } from "@/components/motion";
 
 export const metadata: Metadata = {
   title: "Precedent Ledger — governed memory for finance agents",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body><MotionFX/>{children}</body>
+      <body><Loader/><MotionFX/>{children}</body>
     </html>
   );
 }

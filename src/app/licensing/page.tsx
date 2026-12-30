@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHero, Shell } from "@/components/chrome";
 export default function Page(){
  return <Shell>
-  <PageHero kicker="Licensing" title={<>Open code. <em>Honest</em> boundaries.</>}
+  <PageHero photo={35} kicker="Licensing" title={<>Open code. <em>Honest</em> boundaries.</>}
    sub="Precedent Ledger's source is published for ContextCon judging and reuse. Here is exactly what is ours, what is fictional, and what belongs to others."
    cta="Inspect the API" ctaHref="/api"/>
   <section className="page-section"><div className="wrap">

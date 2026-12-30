@@ -10,14 +10,14 @@ const PEOPLE=[
 export default function Page(){
  const [sel,setSel]=useState(0);
  return <Shell>
-  <PageHero photo={1} kicker="Team" title={<>One approver. <em>Four</em> agents. No drift.</>}
+  <PageHero photo={11} kicker="Team" title={<>One approver. <em>Four</em> agents. No drift.</>}
    sub="The team is deliberately small: a human who governs, and four specialised agents who inherit exactly what was approved — nothing more."
    cta="Watch Them Work" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">
    <div className="team-grid">
     {PEOPLE.map(([name,role,bio,color,initial],i)=>
      <button className="member rv d0" key={name} onClick={()=>setSel(i)} aria-pressed={sel===i} style={{textAlign:"left",outline:sel===i?"1px solid var(--gold)":"none"}}>
-      <div className="portrait"><img src={PHOTOS[(i+1)%PHOTOS.length]} alt=""/></div>
+      <div className="portrait"><img src={PHOTOS[i+12]} alt=""/></div>
       <div className="body"><span className="role">{role}</span><h3 style={{marginTop:10}}>{name}</h3><p>{bio}</p></div>
      </button>)}
    </div>

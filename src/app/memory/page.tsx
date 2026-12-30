@@ -10,7 +10,7 @@ function Inner(){
  const state=useMemo(()=>runFullScenario(),[]); const q=query.trim().toLowerCase();
  const facts=state.facts.filter(f=>(filter==="all"||f.state===filter)&&(!q||JSON.stringify(f).toLowerCase().includes(q)));
  return <Shell query={query} setQuery={setQuery}>
-  <PageHero kicker="Governed memory" title={<>Every fact has a state, a source, <em>an owner.</em></>}
+  <PageHero photo={36} kicker="Governed memory" title={<>Every fact has a state, a source, <em>an owner.</em></>}
    sub="Private learnings stay private until a human promotes them. Superseded facts are never deleted, and poisoned facts are quarantined — so every agent can prove why it acted."
    cta="Run the Governed Demo" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">

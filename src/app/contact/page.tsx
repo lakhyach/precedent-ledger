@@ -5,7 +5,7 @@ import { PageHero, Shell } from "@/components/chrome";
 export default function Page(){
  const [sent,setSent]=useState(false); const [name,setName]=useState("");
  return <Shell>
-  <PageHero photo={7} kicker="Contact" title={<>Teach us your <em>first</em> correction.</>}
+  <PageHero photo={30} kicker="Contact" title={<>Teach us your <em>first</em> correction.</>}
    sub="Tell us the fact your agents keep getting wrong. We will show you how it would be proposed, promoted, blocked and sealed."
    cta="Run the Demo First" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">

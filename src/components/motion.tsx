@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 /** Scroll fade-up (.rv), hairline draw (.line-rv), masked headline lines
@@ -48,4 +48,23 @@ export function MotionFX() {
     return () => { io.disconnect(); cio.disconnect(); mo.disconnect(); clearTimeout(safety); };
   }, [pathname]);
   return null;
+}
+
+/** Reference loading screen: grey screen, centred wordmark + tagline,
+ *  soft fade in, then fade out to reveal the page. */
+export function Loader() {
+  const [phase,setPhase]=useState<"in"|"out"|"gone">("in");
+  useEffect(()=>{
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t1=setTimeout(()=>setPhase("out"),reduced?150:1450);
+    const t2=setTimeout(()=>setPhase("gone"),reduced?250:2250);
+    return ()=>{clearTimeout(t1);clearTimeout(t2);};
+  },[]);
+  if(phase==="gone") return null;
+  return <div className={`loader ${phase}`} role="status" aria-label="Precedent Ledger loading">
+    <div className="loader-in">
+      <div className="loader-word">Precedent Ledger<em>.</em></div>
+      <div className="loader-tag">Governed Memory Partners</div>
+    </div>
+  </div>;
 }

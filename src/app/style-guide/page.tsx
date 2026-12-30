@@ -12,7 +12,7 @@ const SWATCHES=[
 ] as const;
 export default function Page(){
  return <Shell>
-  <PageHero kicker="Style guide" title={<>Warm paper. <em>Near-black.</em> Hairlines.</>}
+  <PageHero photo={38} kicker="Style guide" title={<>Warm paper. <em>Near-black.</em> Hairlines.</>}
    sub="The visual system behind every page: Satoshi-light headlines, Manrope body, pill buttons with ↗, and motion that reveals rather than performs."
    cta="See It Live" ctaHref="/"/>
   <section className="page-section"><div className="wrap">

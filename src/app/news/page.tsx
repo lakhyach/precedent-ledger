@@ -15,7 +15,7 @@ export default function Page(){
  const [cat,setCat]=useState("All");
  const posts=POSTS.filter(p=>cat==="All"||p[0]===cat);
  return <Shell>
-  <PageHero photo={4} kicker="News & insights" title={<>Notes from <em>the ledger.</em></>}
+  <PageHero photo={21} kicker="News & insights" title={<>Notes from <em>the ledger.</em></>}
    sub="Short, practical writing on governed agent memory — every note links to the live surface it describes."
    cta="Read the Benchmarks" ctaHref="/benchmarks"/>
   <section className="page-section"><div className="wrap">
@@ -23,7 +23,7 @@ export default function Page(){
    <div className="card-grid">
     {posts.map(([tag,title,desc,href],i)=>
      <Link className={`news rv d${i%3}`} href={href} key={title}>
-      <div className="news-art"><CardArt i={i+2}/></div>
+      <div className="news-art"><CardArt i={POSTS.findIndex(x=>x[1]===title)+22}/></div>
       <div className="news-body"><span className="tag">{tag}</span><h3>{title}</h3><p>{desc}</p>
       <span className="read">Read note <span>↗</span></span></div></Link>)}
    </div>

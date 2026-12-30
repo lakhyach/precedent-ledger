@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { PageHero, Shell } from "@/components/chrome";
 const CHANGES=[
+ ["v1.3","30 Dec 2026","Marquee, console & imagery",["Animated logo marquee with real ZANCTA, Bergscope, GitHub, Vercel, Next.js and TypeScript marks.","Live console restyled to the editorial system; every photograph unique and high-resolution.","Footer completed with real contact, repository and project links; text favicon."]],
  ["v1.2","30 Dec 2026","Ledger design system",["Rebuilt every page in the warm-paper editorial system: Satoshi-light headlines, near-black cards, pill buttons, hairlines.","Added About, Team, Case Studies, News, Careers, Pricing, Contact, Style Guide, Changelog and Licensing.","Rollover nav links, line reveals, accordion approach, testimonial carousel, count-up stats."]],
- ["v1.1","30 Dec 2026","Full app pages",["Memory, Agents, Benchmarks, API, Governed Run and Why Meko as first-class pages with live data.","Public GitHub repository and hosted demo on Vercel.","Custom ledger-book logo and favicon with gold checkmark seal."]],
+ ["v1.1","30 Dec 2026","Full app pages",["Memory, Agents, Benchmarks, API, Governed Run and Why Meko as first-class pages with live data.","Public GitHub repository and hosted demo on Vercel.","Custom wordmark and favicon."]],
  ["v1.0","30 Dec 2026","Governed run engine",["Five-step scenario: stale-term block, one-time human approval, fresh-agent replay, poison quarantine, sealed packet.","Meko adapter interface with seeded demo and HTTP workspace support.","Seeded benchmarks (40 fictional runs) reproducible via /api/benchmarks."]],
 ] as const;
 export default function Page(){
  return <Shell>
-  <PageHero kicker="Changelog" title={<>Every change, <em>on the record.</em></>}
+  <PageHero photo={34} kicker="Changelog" title={<>Every change, <em>on the record.</em></>}
    sub="The ledger keeps its own history the way it keeps facts: dated, sourced, and never quietly rewritten."
    cta="See the Current Build" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">

@@ -6,7 +6,7 @@ export default function Page(){
  const rows=useMemo(()=>benchmarks(),[]); const [out,setOut]=useState("");
  const reproduce=async()=>{const r=await fetch("/api/benchmarks");setOut(`GET /api/benchmarks → ${r.status}\n`+(await r.text()).slice(0,1200));};
  return <Shell>
-  <PageHero kicker="Benchmarks" title={<>Memory governance, <em>measured</em> on seeded runs.</>}
+  <PageHero photo={33} kicker="Benchmarks" title={<>Memory governance, <em>measured</em> on seeded runs.</>}
    sub={`Computed from ${SEEDED_RUNS.total} fictional seeded runs — directional mechanism evidence, not a production claim. Every number below reproduces from the live API.`}
    cta="Reproduce via API" ctaHref="/api"/>
   <section className="page-section"><div className="wrap">

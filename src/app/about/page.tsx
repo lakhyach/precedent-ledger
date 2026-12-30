@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CardArt, PageHero, Shell } from "@/components/chrome";
 export default function Page(){
  return <Shell>
-  <PageHero photo={1} kicker="About" title={<>Memory is a <em>ledger,</em> not a chat log.</>}
+  <PageHero photo={8} kicker="About" title={<>Memory is a <em>ledger,</em> not a chat log.</>}
    sub="Precedent Ledger began with a simple observation: finance agents do not fail because they cannot draft — they fail because they remember the wrong thing, confidently, at payment time."
    cta="Start the Governed Run" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">
@@ -30,10 +30,10 @@ export default function Page(){
      .map(([t,d],i)=><article className={`info-card rv d${i%3}`} key={t}><h3>{t}</h3><p>{d}</p></article>)}
    </div>
    <div className="case-grid" style={{marginTop:18}}>
-    <Link className="case rv" href="/case-studies"><div className="case-art"><CardArt i={3}/></div>
+    <Link className="case rv" href="/case-studies"><div className="case-art"><CardArt i={9}/></div>
      <div className="case-body"><span className="tag">Case studies</span><h3>See the failures we contain</h3>
      <p>Stale terms and poisoned bank details, walked through step by step.</p></div></Link>
-    <Link className="case rv d1" href="/team"><div className="case-art"><CardArt i={4}/></div>
+    <Link className="case rv d1" href="/team"><div className="case-art"><CardArt i={10}/></div>
      <div className="case-body"><span className="tag">Team</span><h3>Meet the agents and the approver</h3>
      <p>Four specialised roles, one human in control of every promotion.</p></div></Link>
    </div>

@@ -16,7 +16,7 @@ const FAQ=[
 export default function Page(){
  const [open,setOpen]=useState(0);
  return <Shell>
-  <PageHero photo={3} kicker="Pricing" title={<>Start with <em>one</em> workspace.</>}
+  <PageHero photo={29} kicker="Pricing" title={<>Start with <em>one</em> workspace.</>}
    sub="Illustrative pilot tiers for the ContextCon demo. The governed run, memory and API on this site are free to explore."
    cta="Run the Free Demo" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">

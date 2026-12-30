@@ -6,7 +6,7 @@ import { AGENTS } from "@/lib/domain";
 export default function Page(){
  const [selected,setSelected]=useState("auditor"); const agent=AGENTS.find(a=>a.id===selected)??AGENTS[3];
  return <Shell>
-  <PageHero kicker="Agent team" title={<>Four agents. <em>One</em> governed memory.</>}
+  <PageHero photo={31} kicker="Agent team" title={<>Four agents. <em>One</em> governed memory.</>}
    sub="Each agent gets exactly the permission its job needs — propose, read shared memory, or block and quarantine. No agent can promote its own learning."
    cta="Watch Them Work" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">

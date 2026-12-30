@@ -11,7 +11,7 @@ const JOBS=[
 export default function Page(){
  const [open,setOpen]=useState(0); const [applied,setApplied]=useState("");
  return <Shell>
-  <PageHero photo={7} kicker="Careers" title={<>Govern the memory. <em>Join</em> the ledger.</>}
+  <PageHero photo={28} kicker="Careers" title={<>Govern the memory. <em>Join</em> the ledger.</>}
    sub="A small team with an outsized standard: correct once, prove everything, and never ship a claim the data cannot carry."
    cta="Meet the Team" ctaHref="/team"/>
   <section className="page-section"><div className="wrap">

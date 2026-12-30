@@ -7,7 +7,7 @@ export default function Page(){
   try{const r=await fetch(path,init);setOut(`${init?.method??"GET"} ${path} → ${r.status}\n`+(await r.text()).slice(0,1600));}
   catch{setOut(`${path} failed.`)}finally{setBusy("");}};
  return <Shell>
-  <PageHero kicker="API" title={<>The governed memory, <em>over HTTP.</em></>}
+  <PageHero photo={32} kicker="API" title={<>The governed memory, <em>over HTTP.</em></>}
    sub="Live endpoints from this deployment. State, benchmarks and the five-step decision run — the same API the console uses."
    cta="Open the Governed Run" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">

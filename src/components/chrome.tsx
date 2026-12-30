@@ -4,20 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export const NAV = [["/about","About"],["/agents","Team"],["/case-studies","Case Studies"],["/news","News"],["/run","Run"],["/pricing","Pricing"]] as const;
-export const PHOTOS = ["/img/library-1.jpg","/img/bust-1.jpg","/img/library-2.jpg","/img/columns-1.jpg","/img/books-2.jpg","/img/arch-1.jpg","/img/statue-1.jpg","/img/reading-1.jpg"];
+export const PHOTOS = [18330385, 30740370, 21823088, 7057680, 18725623, 21939008, 40581253, 16058010, 3860451, 14665208, 12138079, 38796438, 29976378, 18298082, 14819808, 11527060, 1222551, 13956386, 33352856, 17028571, 9962724, 5825366, 38018425, 28358301, 5310716, 36329791, 20184841, 6641064, 4451945, 32442908, 29085631, 36658968, 35315470, 13606487, 35639340, 33870661, 32255011, 28962712, 5691263, 18665383].map(id=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=3840`);
 
-export function Logo({size=34,dark=false}:{size?:number;dark?:boolean}) {
-  // Ledger book with gold checkmark seal — warm-paper edition.
-  const ink = dark ? "#121211" : "#F1F0ED";
-  return <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-    <rect x="3" y="3" width="58" height="58" rx="14" fill={dark?"#F1F0ED":"#141414"} stroke={dark?"#121211":"rgba(241,240,237,.4)"} strokeWidth="2"/>
-    <path d="M19 11h25a6 6 0 0 1 6 6v36H19Z" fill={ink}/>
-    <path d="M19 11h8v42h-8Z" fill="#6E5B47"/>
-    <path d="M33 21h11M33 29h11M33 37h7" stroke={dark?"#F1F0ED":"#141414"} strokeWidth="3.2" strokeLinecap="round"/>
-    <circle cx="46" cy="46" r="10.5" fill="#6E5B47" stroke={dark?"#F1F0ED":"#141414"} strokeWidth="2.5"/>
-    <path d="m41 46.2 3.4 3.4 6.4-7" fill="none" stroke="#141414" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>;
-}
 
 export function RollLink({href,label,active}:{href:string;label:string;active?:boolean}) {
   return <Link href={href} className={`roll ${active?"active":""}`} aria-current={active?"page":undefined}>
@@ -56,9 +44,9 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
             <p className="foot-tag">Governed collective memory for finance agents. Correct once, prove every decision.</p>
           </div>
           <div><h4>Location</h4><p>Guwahati, Assam<br/>India</p><p>Fictional demo workspace — Kaveri Studio &amp; Northbeam Traders.</p></div>
-          <div><h4>Contact</h4><RollLink href="/contact" label="Contact"/><RollLink href="/run" label="Governed Run"/><RollLink href="/api" label="API"/><RollLink href="/why-meko" label="Why Meko"/></div>
-          <div><h4>Socials</h4><RollLink href="/news" label="News & Insights"/><RollLink href="/case-studies" label="Case Studies"/><RollLink href="/changelog" label="Changelog"/><RollLink href="/style-guide" label="Style Guide"/></div>
-          <div><h4>Navigation</h4>{NAV.map(([h,l])=><RollLink key={h} href={h} label={l}/>)}<RollLink href="/memory" label="Memory"/><RollLink href="/benchmarks" label="Benchmarks"/></div>
+          <div><h4>Contact</h4><a className="roll" href="mailto:lakhya.support@gmail.com"><span>lakhya.support@gmail.com</span><span className="roll-b" aria-hidden="true">lakhya.support@gmail.com</span></a><RollLink href="/contact" label="Contact form"/><RollLink href="/run" label="Governed Run"/><RollLink href="/api" label="API"/><RollLink href="/why-meko" label="Why Meko"/></div>
+          <div><h4>Socials</h4><a className="roll" href="https://github.com/lakhyach" target="_blank" rel="noreferrer"><span>GitHub ↗</span><span className="roll-b" aria-hidden="true">GitHub ↗</span></a><a className="roll" href="https://github.com/lakhyach/precedent-ledger" target="_blank" rel="noreferrer"><span>Repository ↗</span><span className="roll-b" aria-hidden="true">Repository ↗</span></a><a className="roll" href="https://zancta.tech" target="_blank" rel="noreferrer"><span>ZANCTA ↗</span><span className="roll-b" aria-hidden="true">ZANCTA ↗</span></a><a className="roll" href="https://bergscope.com" target="_blank" rel="noreferrer"><span>Bergscope ↗</span><span className="roll-b" aria-hidden="true">Bergscope ↗</span></a><RollLink href="/news" label="News & Insights"/><RollLink href="/case-studies" label="Case Studies"/></div>
+          <div><h4>Navigation</h4>{NAV.map(([h,l])=><RollLink key={h} href={h} label={l}/>)}<RollLink href="/memory" label="Memory"/><RollLink href="/benchmarks" label="Benchmarks"/><RollLink href="/agents" label="Agents"/><RollLink href="/why-meko" label="Why Meko"/><RollLink href="/api" label="API"/><RollLink href="/careers" label="Careers"/><RollLink href="/changelog" label="Changelog"/><RollLink href="/style-guide" label="Style Guide"/><RollLink href="/licensing" label="Licensing"/><RollLink href="/contact" label="Contact"/></div>
         </div>
         <div className="foot-base">
           <span>© 2026 Precedent Ledger</span>
@@ -76,19 +64,19 @@ export function PageHero({kicker,title,sub,cta,ctaHref,photo}:{kicker:string;tit
     <h1 className="rv d1">{title}</h1>
     <p className="sub rv d2">{sub}</p>
     {cta&&ctaHref&&<div className="hero-ctas rv d3"><Link className="pill-btn solid" href={ctaHref}>{cta} <span className="arr">↗</span></Link>
-    <Link className="pill-btn" href="/api">Inspect the API <span className="arr">↗</span></Link></div>}
+    {ctaHref==="/api"?<Link className="pill-btn" href="/run">Run the governed demo <span className="arr">↗</span></Link>:<Link className="pill-btn" href="/api">Inspect the API <span className="arr">↗</span></Link>}</div>}
   </div></section>
-  {photo!==undefined&&<div className="page-hero-img rv"><img src={PHOTOS[photo%PHOTOS.length]} alt=""/></div>}</>;
+  {photo!==undefined&&<div className="page-hero-img rv"><img src={PHOTOS[photo]} alt=""/></div>}</>;
 }
 
 /** Real library photography (Unsplash/Pexels), reference hero treatment. */
 export function HeroArt() {
-  return <img src="/img/library-1.jpg" alt="Dark classical library shelves"/>;
+  return <img src={PHOTOS[0]} alt="Dark classical library shelves"/>;
 }
 
 /** Photography for case/news cards, reference image-card treatment. */
 export function CardArt({i}:{i:number}) {
-  return <img src={PHOTOS[(i+1)%PHOTOS.length]} alt="" loading="lazy"/>;
+  return <img src={PHOTOS[i]} alt="" loading="lazy"/>;
 }
 
 export function AgentIcon({id}:{id:string}) {

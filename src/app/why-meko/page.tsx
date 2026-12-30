@@ -11,7 +11,7 @@ const MAP=[
 ] as const;
 export default function Page(){
  return <Shell>
-  <PageHero kicker="Why Meko" title={<>Remove Meko, and there is <em>no memory</em> to govern.</>}
+  <PageHero photo={39} kicker="Why Meko" title={<>Remove Meko, and there is <em>no memory</em> to govern.</>}
    sub="Precedent Ledger is built on the Meko context layer: conversations, learnings, shared knowledge, artifacts and traces are load-bearing, not decoration."
    cta="Inspect the API" ctaHref="/api"/>
   <section className="page-section"><div className="wrap">

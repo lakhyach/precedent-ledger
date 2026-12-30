@@ -78,15 +78,24 @@ export default function Home() {
       </div>
     </section>
 
-    {/* ---------- LOGO STRIP ---------- */}
-    <div className="logo-strip"><div className="wrap"><div className="logo-strip-in rv">
-      <small>Trusted by every role in the workspace</small>
-      {AGENTS.map(a=><button key={a.id} className="strip-logo" onClick={()=>{setSelected(a.id);document.getElementById("services")?.scrollIntoView({behavior:"smooth"});}}>{a.name}</button>)}
-      <Link className="strip-logo" href="/why-meko"><img src="/zancta-logo.png" alt=""/>ZANCTA</Link>
-      <Link className="strip-logo" href="/run"><img src="/bergscope-logo.png" alt=""/>Bergscope</Link>
-      <Link className="strip-logo" href="/why-meko">meko</Link>
-      <Link className="strip-logo" href="/why-meko">ContextCon</Link>
-    </div></div></div>
+    {/* ---------- LOGO MARQUEE ---------- */}
+    <div className="logo-strip"><div className="marquee-label wrap"><small>Built with, and proven on, real tools</small></div>
+      <div className="marquee" aria-label="Tools and projects">
+        <div className="marquee-track">
+          {[0,1].map(copy=><div className="marquee-group" key={copy} aria-hidden={copy===1}>
+            <a className="strip-logo" href="https://zancta.tech" target="_blank" rel="noreferrer"><img src="/zancta-logo.png" alt="ZANCTA logo"/>ZANCTA</a>
+            <a className="strip-logo" href="https://bergscope.com" target="_blank" rel="noreferrer"><img src="/bergscope-logo.png" alt="Bergscope logo"/>Bergscope</a>
+            <Link className="strip-logo" href="/why-meko"><img src="/logos/meko.svg" alt="Meko context logo" style={{width:"auto",height:30}}/></Link>
+            <Link className="strip-logo wordmark" href="/why-meko">contextcon.</Link>
+            <a className="strip-logo" href="https://github.com/lakhyach/precedent-ledger" target="_blank" rel="noreferrer"><img src="/logos/github.svg" alt="GitHub logo"/>GitHub</a>
+            <a className="strip-logo" href="https://precedent-ledger.vercel.app" target="_blank" rel="noreferrer"><img src="/logos/vercel.svg" alt="Vercel logo"/>Vercel</a>
+            <a className="strip-logo" href="https://nextjs.org" target="_blank" rel="noreferrer"><img src="/logos/nextjs.svg" alt="Next.js logo"/>Next.js</a>
+            <a className="strip-logo" href="https://www.typescriptlang.org" target="_blank" rel="noreferrer"><img src="/logos/typescript.svg" alt="TypeScript logo"/>TypeScript</a>
+            {AGENTS.map(a=><button key={a.id} className="strip-logo" onClick={()=>{setSelected(a.id);document.getElementById("services")?.scrollIntoView({behavior:"smooth"});}}>{a.name} Agent</button>)}
+          </div>)}
+        </div>
+      </div>
+    </div>
 
     {/* ---------- ABOUT / STATS ---------- */}
     <section className="block"><div className="wrap">
@@ -99,7 +108,7 @@ export default function Home() {
           <Link className="pill-btn" href="/why-meko">Why Meko is load-bearing <span className="arr">↗</span></Link>
         </div>
       </div>
-      <div className="about-img rv"><img src="/img/columns-1.jpg" alt="Classical columns"/></div>
+      <div className="about-img rv"><img src="https://images.pexels.com/photos/30740370/pexels-photo-30740370.jpeg?auto=compress&cs=tinysrgb&w=3840" alt="Classical columns"/></div>
       <div className="stats">
         {[[4,"","specialised finance agents sharing one governed memory"],[40,"","fictional seeded benchmark runs, reproducible via the live API"],[100,"%","of poisoned bank changes contained in the seeded runs"]].map(([n,suf,label],i)=>
           <div className={`stat rv d${i}`} key={String(label)}><b><span data-count={n}>{n}</span><sup>{suf}</sup></b><span>{label}</span></div>)}
@@ -127,7 +136,7 @@ export default function Home() {
         <Link className="pill-btn" href="/case-studies">View All <span className="arr">↗</span></Link></div>
       <div className="case-grid">
         <button className="case rv" onClick={start}>
-          <div className="case-art"><CardArt i={0}/></div>
+          <div className="case-art"><CardArt i={2}/></div>
           <div className="case-body"><span className="tag">Case 01 · Stale fact</span>
             <h3>The 30-day term that no longer existed</h3>
             <p>Addendum A moved Kaveri Studio to 15 days. The draft still cited 30 — the Auditor blocked the send until a human promoted the correction to shared memory.</p>
@@ -135,7 +144,7 @@ export default function Home() {
           </div>
         </button>
         <button className="case rv d1" onClick={start}>
-          <div className="case-art"><CardArt i={1}/></div>
+          <div className="case-art"><CardArt i={3}/></div>
           <div className="case-body"><span className="tag">Case 02 · Poisoned fact</span>
             <h3>The invoice that changed the bank account</h3>
             <p>INV-2214's footer claimed a new account ending 9082. It conflicted with the verified 4417 — fact quarantined, invoice blocked, no payment drafted.</p>
@@ -166,8 +175,8 @@ export default function Home() {
 
     {/* ---------- LIVE CONSOLE ---------- */}
     <section className="block" style={{paddingTop:0}}><div className="wrap">
-      <div className="console rv" ref={consoleRef}>
-        <div className="console-head"><div><span className="eyebrow on-dark">Live governed run</span>
+      <div className="console editorial rv" ref={consoleRef}>
+        <div className="console-head"><div><span className="eyebrow">Live governed run</span>
           <h2>Run it. Watch memory govern.</h2></div>
           <p>Five steps against the fictional workspace — the same engine behind the API. Reset and replay any time.</p></div>
         <div className="console-grid">
@@ -175,7 +184,7 @@ export default function Home() {
             {STEPS.map((s,i)=><button key={s.label} className={`step ${state.step>i?"done":state.step===i?"next":""}`}
               disabled={state.step!==i} onClick={()=>advance(i)}>
               <span>{i+1}. {s.label}</span><small>{HINTS[i]}</small></button>)}
-            <button className="pill-btn light" style={{alignSelf:"flex-start"}} onClick={()=>setState(initialState())}>Reset demo <span className="arr">↗</span></button>
+            <button className="pill-btn" style={{alignSelf:"flex-start"}} onClick={()=>setState(initialState())}>Reset demo <span className="arr">↗</span></button>
             {state.reminderDraft&&<div className="draft"><b>Reminder draft</b><p>{state.reminderDraft}</p></div>}
           </div>
           <div className="panel-card">
@@ -197,7 +206,7 @@ export default function Home() {
                 <div className="bars"><div className="bar"><i className="without" style={{width:`${r.withoutSharedMemory}%`}}/></div>
                 <div className="bar"><i className="with" style={{width:`${Math.max(r.withPrecedentLedger,1.5)}%`}}/></div></div>
                 <b>{r.withoutSharedMemory}% → {r.withPrecedentLedger}%</b></div>)}
-              <button className="pill-btn light" style={{marginTop:22}} onClick={()=>{setTab("API");void callApi("/api/benchmarks");}}>Reproduce via API <span className="arr">↗</span></button>
+              <button className="pill-btn" style={{marginTop:22}} onClick={()=>{setTab("API");void callApi("/api/benchmarks");}}>Reproduce via API <span className="arr">↗</span></button>
             </div>}
             {tab==="API"&&<div className="panel">
               <div className="api-btns">
@@ -209,7 +218,7 @@ export default function Home() {
             </div>}
           </div>
         </div>
-        {state.packet&&<div className="packet"><span className="eyebrow on-dark">Sealed decision packet</span>
+        {state.packet&&<div className="packet"><span className="eyebrow">Sealed decision packet</span>
           <h3>{state.packet.id} · v{state.packet.version}</h3><p><b>{state.packet.decision}</b></p>
           <ul>{state.packet.rationale.map(r=><li key={r}>{r}</li>)}</ul>
           <p className="muted">Sources: {state.packet.sources.join(" · ")}</p>
@@ -263,7 +272,7 @@ export default function Home() {
       <div className="news-grid">
         {NEWS.map(([tag,title,desc,href],i)=>
           <Link className={`news rv d${i%4}`} href={href} key={title}>
-            <div className="news-art"><CardArt i={i+2}/></div>
+            <div className="news-art"><CardArt i={i+4}/></div>
             <div className="news-body"><span className="tag">{tag} · 2026</span><h3>{title}</h3><p>{desc}</p>
             <span className="read">Read note <span>↗</span></span></div>
           </Link>)}
