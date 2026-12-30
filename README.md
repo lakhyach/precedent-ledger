@@ -8,7 +8,9 @@ Lakhyajit Changmai (ZANCTA / Bergscope), Guwahati, India.
 
 ![Stack](https://img.shields.io/badge/Next.js-15-black) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
-![Precedent Ledger console](docs/screenshots/home.png)
+**Live app:** https://precedent-ledger.vercel.app · **Repo:** https://github.com/lakhyach/precedent-ledger
+
+Screenshot gallery: [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md) (desktop/tablet/mobile, loader, menu, pricing, run console).
 
 ## The problem
 
@@ -47,7 +49,8 @@ Full mapping in [`docs/MEKO.md`](docs/MEKO.md).
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # vitest — governance invariants + benchmark arithmetic
+npm test           # vitest — governance, benchmarks, contact validation
+npm run typecheck  # tsc --noEmit
 npm run build      # production build
 ```
 
@@ -56,6 +59,22 @@ The demo runs on an in-memory Meko adapter seeded with **fictional** data
 To use a live Meko workspace, copy `.env.example` to `.env.local` and set
 `MEKO_API_URL`, `MEKO_API_KEY`, `MEKO_WORKSPACE_ID`.
 
+## Pages
+
+| Route | What it is |
+|---|---|
+| `/` | Hero, grey logo marquee, about + stats, four agents, case studies, approach accordion, live governed console, testimonial carousel, pricing, news |
+| `/run` | Full 5-step governed run, decision trace, sealed packet |
+| `/memory` | Governed fact table — state filters, search, invoices |
+| `/agents` | Four agents and their permissions |
+| `/benchmarks` | Seeded benchmark bars with provenance labels |
+| `/api` | Live endpoint explorer (state / benchmarks / decide 1-5) |
+| `/why-meko` | Meko capability mapping |
+| `/about` `/team` `/case-studies` `/news` `/careers` | Company pages, same design system |
+| `/pricing` | Pilot ₹2,999/mo · Studio ₹7,999/mo · Firm ₹19,999/mo + FAQ |
+| `/contact` | Real contact form (`POST /api/contact` + email-draft fallback) |
+| `/style-guide` `/changelog` `/licensing` | Design tokens, release history, licence |
+
 ## API
 
 | Route | Purpose |
@@ -63,6 +82,7 @@ To use a live Meko workspace, copy `.env.example` to `.env.local` and set
 | `GET /api/state` | Agents, seeded state, benchmarks, adapter status |
 | `POST /api/decide` `{step}` | Advance the governed scenario; persists trace/packet via Meko adapter |
 | `GET /api/benchmarks` | Seeded benchmark rows with provenance label |
+| `POST /api/contact` | Validated contact submission (honeypot); returns ID + pre-filled `mailto:` draft as durable delivery path |
 
 ## Seeded benchmark (labelled, reproducible)
 
@@ -83,15 +103,21 @@ Reproduce: `GET /api/benchmarks` or `npm test` (arithmetic is unit-tested).
 ```
 src/lib/domain.ts   Agents, facts, governance state machine, scenario, benchmarks
 src/lib/meko.ts     Meko adapter interface + in-memory & HTTP implementations
-src/app/page.tsx    Premium console: run, trace, memory table, packet, benchmark
+src/app/**/page.tsx 17 pages in one editorial design system
+src/components/     chrome (nav/live Memory count/menu/footer/loader), motion, pricing
+src/lib/contact.ts  Contact validation + storage
 src/app/api/*       state / decide / benchmarks route handlers
 tests/              Vitest: blocking, promotion, quarantine, packet, adapter
 docs/MEKO.md        Capability mapping + live-workspace setup
 ```
 
-Design: deep-ink editorial theme, serif display type, gold/teal accents, memory-state
-chips (private / proposed / approved / shared / superseded / quarantined), tabular
-finance data. No fake logos, testimonials or metrics anywhere.
+Design: editorial private-bank aesthetic — warm off-white `#F1F0ED`, near-black
+`#141414` cards/footer, Satoshi Light headlines / Manrope body, pill buttons with
+↗ inversion, hairlines, grey logo marquee on white, rollover nav/footer links,
+masked headline reveals, slow hero settle after the grey loading screen, black
+full-screen mobile/tablet hamburger menu, reduced-motion support. Real logos
+(ZANCTA, Bergscope, Meko, GitHub, Vercel, Next.js, TypeScript); every photograph
+used exactly once, matched to its section. No fake metrics anywhere.
 
 ## Honest limitations
 
@@ -101,6 +127,10 @@ finance data. No fake logos, testimonials or metrics anywhere.
   the identical interface and passes the same tests.
 - Benchmarks are seeded simulations, clearly labelled — the next step is a pilot
   with real (consented, redacted) finance workflows.
+- Contact submissions are stored in server-instance memory (ephemeral on
+  serverless); the pre-filled email draft is the durable inbox path, stated
+  plainly in the UI. No fake "sent" claim.
+- Pricing tiers are illustrative for the pilot, labelled in the UI.
 - No autonomous payments or reminders are ever sent: humans approve corrections
   and every outbound action.
 
