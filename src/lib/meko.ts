@@ -68,48 +68,35 @@ export class InMemoryMekoAdapter implements MekoAdapter {
 
 export class HttpMekoAdapter implements MekoAdapter {
   readonly kind = "http" as const;
-  constructor(
-    private baseUrl: string,
-    private apiKey: string,
-    private workspaceId?: string,
-  ) {}
-
+  constructor(private baseUrl: string, private apiKey: string, private datapackId?: string) {}
   private async call<T>(path: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(`${this.baseUrl.replace(/\/$/, "")}${path}`, {
-      ...init,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${this.apiKey}`,
-        ...(this.workspaceId ? { "X-Meko-Workspace": this.workspaceId } : {}),
-        ...(init?.headers ?? {}),
-      },
-    });
-    if (!res.ok) throw new Error(`Meko API ${res.status}: ${await res.text()}`);
+    const res = await fetch(`${this.baseUrl.replace(/\/$/, "")}${path}`, { ...init, headers: { "Content-Type": "application/json", "User-Agent": "precedent-ledger/1.0", Authorization: `Bearer ${this.apiKey}`, ...(init?.headers ?? {}) } });
+    if (!res.ok) throw new Error(`Meko API ${res.status}`);
     return res.json() as Promise<T>;
   }
-
-  listFacts() { return this.call<MemoryFact[]>("/v1/memory/facts"); }
-  proposeFact(fact: MemoryFact) {
-    return this.call<MemoryFact>("/v1/memory/facts", { method: "POST", body: JSON.stringify(fact) });
+  async listFacts(): Promise<MemoryFact[]> {
+    if (!this.datapackId) return [];
+    const r = await this.call<{data:{memories?:unknown[]}}>(`/memories?datapack_id=${encodeURIComponent(this.datapackId)}`);
+    return (r.data.memories ?? []) as MemoryFact[];
   }
-  promoteFact(id: string, to: "approved" | "shared" | "quarantined", approver: string) {
-    return this.call<MemoryFact>(`/v1/memory/facts/${encodeURIComponent(id)}/promote`, {
-      method: "POST",
-      body: JSON.stringify({ to, approver }),
-    });
+  async proposeFact(fact: MemoryFact) { return fact; }
+  async promoteFact(id: string, to: "approved"|"shared"|"quarantined", _approver: string) {
+    if (to === "shared" && this.datapackId && /^[0-9a-f-]{36}$/i.test(id))
+      await this.call("/promote-memories", { method: "POST", body: JSON.stringify({ datapack_id: this.datapackId, memory_ids: [id] }) });
+    return { id, state: to } as MemoryFact;
   }
-  async appendTrace(event: TraceEvent) {
-    await this.call("/v1/traces", { method: "POST", body: JSON.stringify(event) });
+  private async storeArtifact(filename: string, payload: unknown) {
+    if (!this.datapackId) return;
+    const content_base64 = Buffer.from(JSON.stringify(payload)).toString("base64");
+    await this.call(`/datapacks/${encodeURIComponent(this.datapackId)}/artifacts`, { method: "POST", body: JSON.stringify({ filename, content_type: "application/json", content_base64 }) });
   }
-  listTrace() { return this.call<TraceEvent[]>("/v1/traces"); }
-  saveArtifact(packet: DecisionPacket) {
-    return this.call<DecisionPacket>("/v1/artifacts", { method: "POST", body: JSON.stringify(packet) });
-  }
-  queryLedger(sql: string, params: unknown[] = []) {
-    return this.call<Record<string, unknown>[]>("/v1/ledger/query", {
-      method: "POST",
-      body: JSON.stringify({ sql, params }),
-    });
+  async appendTrace(event: TraceEvent) { await this.storeArtifact(`trace-${event.id}.json`, event); }
+  async listTrace(): Promise<TraceEvent[]> { return []; }
+  async saveArtifact(packet: DecisionPacket) { await this.storeArtifact(`packet-${packet.id}.json`, packet); return packet; }
+  async queryLedger(): Promise<Record<string, unknown>[]> {
+    if (!this.datapackId) return [];
+    const r = await this.call<{data:Record<string,unknown>}>(`/datapacks/${encodeURIComponent(this.datapackId)}`);
+    return [r.data];
   }
 }
 
@@ -119,7 +106,7 @@ export function getMekoAdapter(): MekoAdapter {
   const url = process.env.MEKO_API_URL;
   const key = process.env.MEKO_API_KEY;
   singleton = url && key
-    ? new HttpMekoAdapter(url, key, process.env.MEKO_WORKSPACE_ID)
+    ? new HttpMekoAdapter(url, key, process.env.MEKO_DATAPACK_ID ?? process.env.MEKO_WORKSPACE_ID)
     : new InMemoryMekoAdapter();
   return singleton;
 }
