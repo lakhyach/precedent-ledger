@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { PHOTOS, PageHero, Shell } from "@/components/chrome";
+import { PHOTO_META, photoSrcSet, PageHero, Shell } from "@/components/chrome";
 import { AGENTS } from "@/lib/domain";
 const PEOPLE=[
  ["Lakhyajit Changmai","Founder · Human approver","Approves corrections once, promotes them to shared memory, and owns every sealed decision. Founder of ZANCTA and Bergscope, based in Guwahati.","#C9BBA6","L"],
@@ -17,7 +17,7 @@ export default function Page(){
    <div className="team-grid">
     {PEOPLE.map(([name,role,bio,color,initial],i)=>
      <button className="member rv d0" key={name} onClick={()=>setSel(i)} aria-pressed={sel===i} style={{textAlign:"left",outline:sel===i?"1px solid var(--gold)":"none"}}>
-      <div className="portrait"><img src={PHOTOS[i+12]} alt=""/></div>
+      <div className="portrait"><img src={PHOTO_META[i+12].src.replace("w=3840","w=960")} srcSet={photoSrcSet(PHOTO_META[i+12].src)} sizes="(max-width:800px) 100vw, 33vw" alt={PHOTO_META[i+12].alt} loading="lazy"/></div>
       <div className="body"><span className="role">{role}</span><h3 style={{marginTop:10}}>{name}</h3><p>{bio}</p></div>
      </button>)}
    </div>

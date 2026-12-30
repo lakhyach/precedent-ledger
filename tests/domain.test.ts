@@ -69,3 +69,14 @@ describe("Meko in-memory adapter", () => {
     expect((await meko.queryLedger("select 1")).length).toBeGreaterThan(0);
   });
 });
+
+import { contactMailto, validateContact } from "@/lib/contact";
+describe("contact form", () => {
+  it("validates and builds a mailto fallback", () => {
+    const bad = validateContact({ name: "A", email: "nope", kind: "x", tier: "y", fact: "short" });
+    expect(Object.keys(bad.errors).length).toBeGreaterThan(3);
+    const good = validateContact({ name: "Test User", email: "test@firm.in", kind: "CA firm", tier: "Pilot — one workspace", fact: "Our payment term changed to 15 days but reminders still cite 30 days." });
+    expect(good.value?.email).toBe("test@firm.in");
+    expect(contactMailto(good.value!)).toContain("mailto:lakhya.support@gmail.com");
+  });
+});

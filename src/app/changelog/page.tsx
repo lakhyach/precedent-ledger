@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { PageHero, Shell } from "@/components/chrome";
 const CHANGES=[
+ ["v1.4","30 Dec 2026","Clean footer, live count, real contact",[
+  "Footer rebuilt with no repeated or navbar links: Location, Contact, Socials, Resources.",
+  "Navbar Memory count is live from /api/state; hero and every section use unique content-matched 4K imagery.",
+  "Contact form validates, stores via POST /api/contact, and offers a pre-filled email draft fallback."]],
  ["v1.3","30 Dec 2026","Marquee, console & imagery",["Animated logo marquee with real ZANCTA, Bergscope, GitHub, Vercel, Next.js and TypeScript marks.","Live console restyled to the editorial system; every photograph unique and high-resolution.","Footer completed with real contact, repository and project links; text favicon."]],
  ["v1.2","30 Dec 2026","Ledger design system",["Rebuilt every page in the warm-paper editorial system: Satoshi-light headlines, near-black cards, pill buttons, hairlines.","Added About, Team, Case Studies, News, Careers, Pricing, Contact, Style Guide, Changelog and Licensing.","Rollover nav links, line reveals, accordion approach, testimonial carousel, count-up stats."]],
  ["v1.1","30 Dec 2026","Full app pages",["Memory, Agents, Benchmarks, API, Governed Run and Why Meko as first-class pages with live data.","Public GitHub repository and hosted demo on Vercel.","Custom wordmark and favicon."]],

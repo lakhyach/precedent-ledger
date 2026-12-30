@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AGENTS, STEPS, benchmarks, initialState, type ScenarioState } from "@/lib/domain";
-import { AgentIcon, CardArt, HeroArt, Shell } from "@/components/chrome";
+import { AgentIcon, CardArt, HeroArt, PHOTO_META, photoSrcSet, Shell } from "@/components/chrome";
 
 const HINTS = [
   "Client Memory drafts a reminder; the Auditor checks it against governed memory.",
@@ -108,7 +108,7 @@ export default function Home() {
           <Link className="pill-btn" href="/why-meko">Why Meko is load-bearing <span className="arr">↗</span></Link>
         </div>
       </div>
-      <div className="about-img rv"><img src="https://images.pexels.com/photos/30740370/pexels-photo-30740370.jpeg?auto=compress&cs=tinysrgb&w=3840" alt="Classical columns"/></div>
+      <div className="about-img rv"><img src={PHOTO_META[1].src.replace("w=3840","w=1920")} srcSet={photoSrcSet(PHOTO_META[1].src)} sizes="100vw" alt={PHOTO_META[1].alt} loading="lazy"/></div>
       <div className="stats">
         {[[4,"","specialised finance agents sharing one governed memory"],[40,"","fictional seeded benchmark runs, reproducible via the live API"],[100,"%","of poisoned bank changes contained in the seeded runs"]].map(([n,suf,label],i)=>
           <div className={`stat rv d${i}`} key={String(label)}><b><span data-count={n}>{n}</span><sup>{suf}</sup></b><span>{label}</span></div>)}

@@ -4,19 +4,80 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export const NAV = [["/about","About"],["/agents","Team"],["/case-studies","Case Studies"],["/news","News"],["/run","Run"],["/pricing","Pricing"]] as const;
-export const PHOTOS = [18330385, 30740370, 21823088, 7057680, 18725623, 21939008, 40581253, 16058010, 3860451, 14665208, 12138079, 38796438, 29976378, 18298082, 14819808, 11527060, 1222551, 13956386, 33352856, 17028571, 9962724, 5825366, 38018425, 28358301, 5310716, 36329791, 20184841, 6641064, 4451945, 32442908, 29085631, 36658968, 35315470, 13606487, 35639340, 33870661, 32255011, 28962712, 5691263, 18665383].map(id=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=3840`);
-
+/** 40 unique content-matched images, each used exactly once. Pexels source
+ *  requested at w=3840 (4K width); founder portrait is Lakhyajit's real GitHub headshot. */
+const px=(id:number)=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=3840`;
+export const PHOTO_META:{src:string;alt:string}[]=[
+ {src:px(36172992),alt:"Opulent classical library with floor-to-ceiling bookshelves and ornate woodwork"},
+ {src:px(30740370),alt:"Grand classical library hall with chandelier and marble staircase"},
+ {src:px(7688191),alt:"Two people pointing at the numbers on an invoice"},
+ {src:px(7821472),alt:"Credit card on top of financial application papers"},
+ {src:px(18725623),alt:"Classical archive doorway beneath a domed ceiling"},
+ {src:px(7688524),alt:"Hands using a calculator beside a company invoice"},
+ {src:px(3861957),alt:"Laptop displaying a data analytics graph"},
+ {src:px(21939008),alt:"Multi-level library with spiral staircase and shared shelves"},
+ {src:px(3860451),alt:"Tall shelves of antique leather-bound books with a ladder"},
+ {src:px(33175669),alt:"Calculator, pen and financial report on a wooden desk"},
+ {src:px(3184338),alt:"Professionals discussing strategy in a modern office meeting"},
+ {src:px(7580648),alt:"Business team meeting around a table in a modern office"},
+ {src:"https://github.com/lakhyach.png?size=800",alt:"Lakhyajit Changmai, founder and human approver"},
+ {src:px(8296970),alt:"Accountant analysing financial documents with a calculator"},
+ {src:px(8297220),alt:"Accountant calculating finances from documents at a desk"},
+ {src:px(7654590),alt:"Hands using a calculator surrounded by documents and notes"},
+ {src:px(8296984),alt:"Hands using a calculator on a desk with stationery"},
+ {src:px(7926674),alt:"Past-due financial documents on a wooden table"},
+ {src:px(7580757),alt:"Calculator and charts on a wooden office desk"},
+ {src:px(6289024),alt:"Credit card and smartphone beside debtor documents"},
+ {src:px(5324960),alt:"Professionals talking through a decision in a conference hall"},
+ {src:px(16058010),alt:"Quiet library aisle between tall bookshelves"},
+ {src:px(18298082),alt:"Antique book spines with handwritten archive labels"},
+ {src:px(7821463),alt:"Credit card authorisation form on a wooden desk"},
+ {src:px(5466250),alt:"Laptop displaying business analytics and revenue charts"},
+ {src:px(10816120),alt:"Programming code in a dark editor"},
+ {src:px(21823088),alt:"Classical staircase rising toward arched windows"},
+ {src:px(6424583),alt:"Monitor displaying lines of programming code"},
+ {src:px(7652241),alt:"Business team joining hands in a modern office"},
+ {src:px(8970693),alt:"Pricing formula document beside a laptop and calculator"},
+ {src:px(7643760),alt:"Colleagues in conversation during a meeting"},
+ {src:px(5833747),alt:"Multiple monitors displaying charts and data analysis"},
+ {src:px(5242012),alt:"Computer screen displaying software code"},
+ {src:px(7109314),alt:"Laptop with financial graphs beside documents"},
+ {src:px(35639340),alt:"Long classical corridor with marble columns"},
+ {src:px(36329791),alt:"Carved classical column capital in stone"},
+ {src:px(14819808),alt:"Vintage books on wooden library shelves"},
+ {src:px(5691263),alt:"Classical bank building illuminated at night"},
+ {src:px(18665383),alt:"Warm classical interior with columns and glass doors"},
+ {src:px(7057680),alt:"Circular multi-level library of shared bookshelves"},
+];
+export const PHOTOS=PHOTO_META.map(p=>p.src);
+/** Responsive delivery: 4K source stays available, browsers pick a sane size. */
+export function photoSrcSet(src:string):string|undefined {
+  if(!src.includes("images.pexels.com")) return undefined;
+  return [960,1440,1920,3840].map(w=>`${src.replace("w=3840",`w=${w}`)} ${w}w`).join(", ");
+}
 
 export function RollLink({href,label,active}:{href:string;label:string;active?:boolean}) {
-  return <Link href={href} className={`roll ${active?"active":""}`} aria-current={active?"page":undefined}>
-    <span>{label}</span><span className="roll-b" aria-hidden="true">{label}</span>
-  </Link>;
+  return <Link href={href} className={`roll ${active?"active":""}`} data-label={label} aria-current={active?"page":undefined}>{label}</Link>;
+}
+function FootLink({href,label,external=false}:{href:string;label:string;external?:boolean}) {
+  return external
+    ? <a className="foot-link" href={href} target="_blank" rel="noreferrer">{label}</a>
+    : <Link className="foot-link" href={href}>{label}</Link>;
 }
 
 export function Shell({children,darkHero=false}:{children:React.ReactNode;query?:string;setQuery?:(v:string)=>void;darkHero?:boolean}) {
   const pathname=usePathname();
   const [menu,setMenu]=useState(false);
+  const [memoryCount,setMemoryCount]=useState<number|null>(null);
   useEffect(()=>{setMenu(false);},[pathname]);
+  useEffect(()=>{let live=true;
+    fetch("/api/state").then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+      const n=d?.memoryCount ?? d?.state?.facts?.length;
+      if(live&&typeof n==="number") setMemoryCount(n);
+    }).catch(()=>{});
+    return()=>{live=false;};
+  },[pathname]);
+  const memoryLabel=`Memory (${memoryCount??"…"})`;
   return <>
     <header className={`topnav ${darkHero&&!menu?"on-dark":""}`}>
       <div className="topnav-in">
@@ -25,13 +86,13 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
           {NAV.map(([h,l])=><RollLink key={h} href={h} label={l} active={pathname===h}/>)}
         </nav>
         <div className="nav-right">
-          <RollLink href="/memory" label="Memory (4)" active={pathname==="/memory"}/>
+          <RollLink href="/memory" label={memoryLabel} active={pathname==="/memory"}/>
           <RollLink href="/contact" label="Contact" active={pathname==="/contact"}/>
         </div>
         <button className="burger" aria-label={menu?"Close menu":"Open menu"} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?"✕":"☰"}</button>
       </div>
       {menu&&<nav className="mobile-menu" aria-label="Mobile">
-        {[...NAV,["/memory","Memory"],["/benchmarks","Benchmarks"],["/why-meko","Why Meko"],["/api","API"],["/contact","Contact"]].map(([h,l])=><Link key={h} href={h}>{l}</Link>)}
+        {[...NAV,["/memory",memoryLabel],["/benchmarks","Benchmarks"],["/why-meko","Why Meko"],["/api","API"],["/contact","Contact"]].map(([h,l])=><Link key={h} href={h}>{l}</Link>)}
         <Link className="pill-btn solid" href="/run">Start the Run <span className="arr">↗</span></Link>
       </nav>}
     </header>
@@ -44,14 +105,27 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
             <p className="foot-tag">Governed collective memory for finance agents. Correct once, prove every decision.</p>
           </div>
           <div><h4>Location</h4><p>Guwahati, Assam<br/>India</p><p>Fictional demo workspace — Kaveri Studio &amp; Northbeam Traders.</p></div>
-          <div><h4>Contact</h4><a className="roll" href="mailto:lakhya.support@gmail.com"><span>lakhya.support@gmail.com</span><span className="roll-b" aria-hidden="true">lakhya.support@gmail.com</span></a><RollLink href="/contact" label="Contact form"/><RollLink href="/run" label="Governed Run"/><RollLink href="/api" label="API"/><RollLink href="/why-meko" label="Why Meko"/></div>
-          <div><h4>Socials</h4><a className="roll" href="https://github.com/lakhyach" target="_blank" rel="noreferrer"><span>GitHub ↗</span><span className="roll-b" aria-hidden="true">GitHub ↗</span></a><a className="roll" href="https://github.com/lakhyach/precedent-ledger" target="_blank" rel="noreferrer"><span>Repository ↗</span><span className="roll-b" aria-hidden="true">Repository ↗</span></a><a className="roll" href="https://zancta.tech" target="_blank" rel="noreferrer"><span>ZANCTA ↗</span><span className="roll-b" aria-hidden="true">ZANCTA ↗</span></a><a className="roll" href="https://bergscope.com" target="_blank" rel="noreferrer"><span>Bergscope ↗</span><span className="roll-b" aria-hidden="true">Bergscope ↗</span></a><RollLink href="/news" label="News & Insights"/><RollLink href="/case-studies" label="Case Studies"/></div>
-          <div><h4>Navigation</h4>{NAV.map(([h,l])=><RollLink key={h} href={h} label={l}/>)}<RollLink href="/memory" label="Memory"/><RollLink href="/benchmarks" label="Benchmarks"/><RollLink href="/agents" label="Agents"/><RollLink href="/why-meko" label="Why Meko"/><RollLink href="/api" label="API"/><RollLink href="/careers" label="Careers"/><RollLink href="/changelog" label="Changelog"/><RollLink href="/style-guide" label="Style Guide"/><RollLink href="/licensing" label="Licensing"/><RollLink href="/contact" label="Contact"/></div>
+          <div><h4>Contact</h4><a className="foot-link" href="mailto:lakhya.support@gmail.com">lakhya.support@gmail.com</a></div>
+          <div><h4>Socials</h4>
+            <FootLink external href="https://github.com/lakhyach" label="GitHub ↗"/>
+            <FootLink external href="https://github.com/lakhyach/precedent-ledger" label="Repository ↗"/>
+            <FootLink external href="https://zancta.tech" label="ZANCTA ↗"/>
+            <FootLink external href="https://bergscope.com" label="Bergscope ↗"/>
+          </div>
+          <div><h4>Resources</h4>
+            <FootLink href="/api" label="API"/>
+            <FootLink href="/why-meko" label="Why Meko"/>
+            <FootLink href="/benchmarks" label="Benchmarks"/>
+            <FootLink href="/agents" label="Agents"/>
+            <FootLink href="/careers" label="Careers"/>
+            <FootLink href="/changelog" label="Changelog"/>
+            <FootLink href="/style-guide" label="Style Guide"/>
+            <FootLink href="/licensing" label="Licensing"/>
+          </div>
         </div>
         <div className="foot-base">
           <span>© 2026 Precedent Ledger</span>
           <span>Built on Meko · ContextCon entry · Seeded benchmarks, labelled</span>
-          <span className="links"><Link href="/style-guide">Style Guide</Link><Link href="/changelog">Changelog</Link><Link href="/licensing">Licensing</Link></span>
         </div>
       </div>
     </footer>
@@ -66,17 +140,17 @@ export function PageHero({kicker,title,sub,cta,ctaHref,photo}:{kicker:string;tit
     {cta&&ctaHref&&<div className="hero-ctas rv d3"><Link className="pill-btn solid" href={ctaHref}>{cta} <span className="arr">↗</span></Link>
     {ctaHref==="/api"?<Link className="pill-btn" href="/run">Run the governed demo <span className="arr">↗</span></Link>:<Link className="pill-btn" href="/api">Inspect the API <span className="arr">↗</span></Link>}</div>}
   </div></section>
-  {photo!==undefined&&<div className="page-hero-img rv"><img src={PHOTOS[photo]} alt=""/></div>}</>;
+  {photo!==undefined&&<div className="page-hero-img rv"><img src={PHOTO_META[photo].src.replace("w=3840","w=1920")} srcSet={photoSrcSet(PHOTO_META[photo].src)} sizes="100vw" alt={PHOTO_META[photo].alt}/></div>}</>;
 }
 
 /** Real library photography (Unsplash/Pexels), reference hero treatment. */
 export function HeroArt() {
-  return <img src={PHOTOS[0]} alt="Dark classical library shelves"/>;
+  return <img src={PHOTO_META[0].src.replace("w=3840","w=1920")} srcSet={photoSrcSet(PHOTO_META[0].src)} sizes="100vw" alt={PHOTO_META[0].alt} fetchPriority="high"/>;
 }
 
 /** Photography for case/news cards, reference image-card treatment. */
 export function CardArt({i}:{i:number}) {
-  return <img src={PHOTOS[i]} alt="" loading="lazy"/>;
+  return <img src={PHOTO_META[i].src.replace("w=3840","w=1440")} srcSet={photoSrcSet(PHOTO_META[i].src)} sizes="(max-width:800px) 100vw, 50vw" alt={PHOTO_META[i].alt} loading="lazy"/>;
 }
 
 export function AgentIcon({id}:{id:string}) {
