@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, saveSession, sessionCookie } from "@/lib/session";
+import { applySessionCookies, getSession, saveSession } from "@/lib/session";
 /** Shared-memory collaboration: any agent/human proposes a fact; it enters
  *  as proposed (never shared) until a human promotes it. */
 export async function POST(req:NextRequest){
@@ -11,5 +11,5 @@ export async function POST(req:NextRequest){
  s.state.facts.push(fact);
  s.state.trace.push({id:`t${s.state.trace.length}`,at:new Date().toISOString(),actor:"human",action:"Fact proposed via collaboration",detail:`${proposedBy??"collaborator"} proposed ${subject} ${predicate}: ${value} — awaiting human promotion, not yet shared.`,outcome:"info"});
  saveSession(s.id,s.state);
- return NextResponse.json({fact,state:s.state,next:"Human promotion required before any agent can use this fact."},{status:201,headers:s.isNew?{"Set-Cookie":sessionCookie(s.id)}:{}});
+ const headers=new Headers(); applySessionCookies(headers,s.id,s.state); return NextResponse.json({fact,state:s.state,next:"Human promotion required before any agent can use this fact."},{status:201,headers});
 }

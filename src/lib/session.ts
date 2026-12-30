@@ -17,6 +17,7 @@
 import { STEPS, initialState, type ScenarioState } from "./domain";
 
 export const SESSION_COOKIE = "pl_session";
+export const STEP_COOKIE = "pl_step";
 const TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 interface Entry { state: ScenarioState; touchedAt: number }
@@ -36,18 +37,38 @@ export interface Session {
   isNew: boolean;
 }
 
-/** Resolve (or create) the session for a request's cookie header. */
+/** Deterministic state at a step: replay the seeded scenario 1..n. */
+export function stateAtStep(step: number): ScenarioState {
+  const n = Math.min(STEPS.length, Math.max(0, Math.floor(step) || 0));
+  return STEPS.slice(0, n).reduce((s, st) => st.fn(s), initialState());
+}
+
+function cookieValue(cookieHeader: string | null, name: string): string | undefined {
+  return cookieHeader?.match(new RegExp(`(?:^|;\\s*)${name}=([A-Za-z0-9-]+)`))?.[1];
+}
+
+/**
+ * Resolve (or create) the session for a request's cookie header.
+ * Serverless instances don't share the in-memory store, so the step is
+ * also carried in a `pl_step` cookie: on a store miss (or a stale lower
+ * step from another instance) the deterministic scenario is replayed to
+ * that step, keeping the same session id. Persistence therefore holds
+ * across instances, pages and reloads.
+ */
 export function getSession(cookieHeader: string | null): Session {
   const now = Date.now();
   prune(now);
-  const match = cookieHeader?.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([A-Za-z0-9-]+)`));
-  const existingId = match?.[1];
+  const existingId = cookieValue(cookieHeader, SESSION_COOKIE);
+  const cookieStep = Number(cookieValue(cookieHeader, STEP_COOKIE) ?? "0");
   if (existingId) {
     const entry = store.get(existingId);
-    if (entry) {
+    if (entry && entry.state.step >= cookieStep) {
       entry.touchedAt = now;
       return { id: existingId, state: entry.state, isNew: false };
     }
+    const state = stateAtStep(cookieStep);
+    store.set(existingId, { state, touchedAt: now });
+    return { id: existingId, state, isNew: false };
   }
   const id = globalThis.crypto.randomUUID();
   const state = initialState();
@@ -103,4 +124,14 @@ export function advanceState(state: ScenarioState, step: unknown): AdvanceResult
 /** Set-Cookie value for a fresh session (httpOnly, same-site). */
 export function sessionCookie(id: string): string {
   return `${SESSION_COOKIE}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${TTL_MS / 1000}`;
+}
+
+export function stepCookie(step: number): string {
+  return `${STEP_COOKIE}=${step}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${TTL_MS / 1000}`;
+}
+
+/** Always refresh both cookies so step persistence survives instance hops. */
+export function applySessionCookies(headers: Headers, id: string, state: ScenarioState): void {
+  headers.append("Set-Cookie", sessionCookie(id));
+  headers.append("Set-Cookie", stepCookie(state.step));
 }

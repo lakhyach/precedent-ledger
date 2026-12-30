@@ -127,3 +127,27 @@ describe("server session step sequencing", () => {
     expect(getSession(null).state.step).toBe(0);
   });
 });
+
+import { persistRunToMeko, type MekoAdapter } from "@/lib/meko";
+import { stateAtStep } from "@/lib/session";
+describe("meko failure fallback + cross-instance persistence", () => {
+  it("persistRunToMeko never throws when Meko write fails", async () => {
+    const broken = {
+      kind: "http",
+      appendTrace: async () => { throw new Error("Meko API 404: Not Found"); },
+      saveArtifact: async () => { throw new Error("Meko API 404: Not Found"); },
+    } as unknown as MekoAdapter;
+    const r = await persistRunToMeko(broken, stateAtStep(1), 2);
+    expect(r.status).toBe("degraded");
+    expect(r.persisted).toBe(false);
+    expect(r.error).toContain("404");
+  });
+  it("reconstructs state from pl_step cookie on a store miss (new instance)", () => {
+    const s = getSession("pl_session=00000000-0000-4000-8000-000000000001; pl_step=3");
+    expect(s.isNew).toBe(false);
+    expect(s.state.step).toBe(3);
+    expect(s.state.facts.find((f) => f.id === "fact-term-15")?.state).toBe("shared");
+    expect(stateAtStep(5).packet?.id).toBe("PKT-2026-0042");
+    expect(stateAtStep(0).step).toBe(0);
+  });
+});

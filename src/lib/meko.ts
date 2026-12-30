@@ -70,8 +70,12 @@ export class HttpMekoAdapter implements MekoAdapter {
   readonly kind = "http" as const;
   constructor(private baseUrl: string, private apiKey: string, private datapackId?: string) {}
   private async call<T>(path: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(`${this.baseUrl.replace(/\/$/, "")}${path}`, { ...init, headers: { "Content-Type": "application/json", "User-Agent": "precedent-ledger/1.0", Authorization: `Bearer ${this.apiKey}`, ...(init?.headers ?? {}) } });
-    if (!res.ok) throw new Error(`Meko API ${res.status}`);
+    // Live-verified 2026-12-31: artifact writes 404 on api.mekodata.ai with
+    // this account's key/datapack, but succeed (201) on cloud.mekodata.ai,
+    // which serves the same /api/v1 surface. Normalise the known-broken host.
+    const base = this.baseUrl.replace(/\/$/, "").replace("://api.mekodata.ai", "://cloud.mekodata.ai");
+    const res = await fetch(`${base}${path}`, { ...init, signal: init?.signal ?? AbortSignal.timeout(8000), headers: { "Content-Type": "application/json", "User-Agent": "precedent-ledger/1.0", Authorization: `Bearer ${this.apiKey}`, ...(init?.headers ?? {}) } });
+    if (!res.ok) throw new Error(`Meko API ${res.status}: ${(await res.text()).slice(0, 300)}`);
     return res.json() as Promise<T>;
   }
   async listFacts(): Promise<MemoryFact[]> {
@@ -109,4 +113,33 @@ export function getMekoAdapter(): MekoAdapter {
     ? new HttpMekoAdapter(url, key, process.env.MEKO_DATAPACK_ID ?? process.env.MEKO_WORKSPACE_ID)
     : new InMemoryMekoAdapter();
   return singleton;
+}
+
+export interface MekoPersistResult {
+  adapter: "in-memory" | "http";
+  status: "ok" | "degraded";
+  persisted: boolean;
+  error?: string;
+}
+
+/**
+ * Best-effort Meko persistence for a run step. NEVER throws: the governed
+ * session state is the source of truth for the demo, so a Meko outage,
+ * auth or endpoint failure must degrade gracefully instead of 500-ing
+ * POST /api/decide after the session already advanced.
+ */
+export async function persistRunToMeko(
+  adapter: MekoAdapter,
+  state: { step: number; trace: TraceEvent[]; packet: DecisionPacket | null },
+  newTraceCount: number,
+): Promise<MekoPersistResult> {
+  try {
+    for (const ev of state.trace.slice(-newTraceCount)) await adapter.appendTrace(ev);
+    if (state.packet && state.step === 5) await adapter.saveArtifact(state.packet);
+    return { adapter: adapter.kind, status: "ok", persisted: true };
+  } catch (err) {
+    const error = err instanceof Error ? err.message : String(err);
+    console.error("[meko] persist failed, session state kept:", error);
+    return { adapter: adapter.kind, status: "degraded", persisted: false, error };
+  }
 }
