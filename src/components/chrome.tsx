@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { Marquee } from "./motion";
 
 export const NAV = [["/run","Governed run"],["/memory","Memory"],["/agents","Agents"],["/benchmarks","Benchmarks"],["/why-meko","Why Meko"],["/api","API"]] as const;
 
@@ -120,6 +121,7 @@ export function Shell({children,query,setQuery,onReset,onStart,startLabel}:{chil
         <div className="top-actions"><button className="ghost" onClick={reset}>Reset</button><button className="green" onClick={start}>Run Demo</button></div>
       </header>
       {children}
+      <Marquee/>
       <footer>
         <div className="foot-links">{NAV.map(([h,l])=><Link key={h} href={h}>{l}</Link>)}</div>
         <div className="foot-brand"><Logo size={30}/> PRECEDENT LEDGER<small>ContextCon entry · fictional demo data · seeded benchmarks labelled</small></div>
