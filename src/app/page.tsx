@@ -83,8 +83,8 @@ export default function Home() {
       <div className="marquee" aria-label="Tools and projects">
         <div className="marquee-track">
           {[0,1].map(copy=><div className="marquee-group" key={copy} aria-hidden={copy===1}>
-            <a className="strip-logo" href="https://zancta.tech" target="_blank" rel="noreferrer"><img src="/zancta-logo.png" alt="ZANCTA logo"/>ZANCTA</a>
-            <a className="strip-logo" href="https://bergscope.com" target="_blank" rel="noreferrer"><img src="/bergscope-logo.png" alt="Bergscope logo"/>Bergscope</a>
+            <a className="strip-logo" href="https://zancta.tech" target="_blank" rel="noreferrer"><img src="/zancta-logo.svg" alt="ZANCTA logo"/>ZANCTA</a>
+            <a className="strip-logo" href="https://bergscope.com" target="_blank" rel="noreferrer"><img src="/bergscope-logo.svg" alt="Bergscope logo"/>Bergscope</a>
             <Link className="strip-logo" href="/why-meko"><img src="/logos/meko.svg" alt="Meko context logo" style={{width:"auto",height:30}}/></Link>
             <Link className="strip-logo wordmark" href="/why-meko">contextcon.</Link>
             <a className="strip-logo" href="https://github.com/lakhyach/precedent-ledger" target="_blank" rel="noreferrer"><img src="/logos/github.svg" alt="GitHub logo"/>GitHub</a>
