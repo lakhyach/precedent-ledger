@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { PageHero, Shell } from "@/components/chrome";
+const CHANGES=[
+ ["v1.2","30 Dec 2026","Ledger design system",["Rebuilt every page in the warm-paper editorial system: Satoshi-light headlines, near-black cards, pill buttons, hairlines.","Added About, Team, Case Studies, News, Careers, Pricing, Contact, Style Guide, Changelog and Licensing.","Rollover nav links, line reveals, accordion approach, testimonial carousel, count-up stats."]],
+ ["v1.1","30 Dec 2026","Full app pages",["Memory, Agents, Benchmarks, API, Governed Run and Why Meko as first-class pages with live data.","Public GitHub repository and hosted demo on Vercel.","Custom ledger-book logo and favicon with gold checkmark seal."]],
+ ["v1.0","30 Dec 2026","Governed run engine",["Five-step scenario: stale-term block, one-time human approval, fresh-agent replay, poison quarantine, sealed packet.","Meko adapter interface with seeded demo and HTTP workspace support.","Seeded benchmarks (40 fictional runs) reproducible via /api/benchmarks."]],
+] as const;
+export default function Page(){
+ return <Shell>
+  <PageHero kicker="Changelog" title={<>Every change, <em>on the record.</em></>}
+   sub="The ledger keeps its own history the way it keeps facts: dated, sourced, and never quietly rewritten."
+   cta="See the Current Build" ctaHref="/run"/>
+  <section className="page-section"><div className="wrap">
+   <div className="rv" style={{borderTop:"1px solid var(--line)"}}>
+    {CHANGES.map(([ver,date,title,items])=>
+     <div className="change-row" key={ver}>
+      <div><div className="ver">{ver}</div><div className="date">{date}</div></div>
+      <span className="state proposed" style={{alignSelf:"start"}}>{title}</span>
+      <ul>{items.map(i=><li key={i}>{i}</li>)}</ul>
+     </div>)}
+   </div>
+   <p className="page-note rv">Full source history lives in the public repository. <Link href="/licensing">Licensing</Link> explains what you may reuse.</p>
+  </div></section></Shell>;
+}
