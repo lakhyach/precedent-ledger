@@ -1,13 +1,14 @@
 "use client";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { PageHero, Shell } from "@/components/chrome";
-import { formatInr, runFullScenario, type MemoryState } from "@/lib/domain";
+import { formatInr, type MemoryState } from "@/lib/domain";
+import { useRunState } from "@/components/run-state";
 const STATES: ("all"|MemoryState)[] = ["all","private","proposed","approved","shared","superseded","quarantined"];
 function Inner(){
  const sp=useSearchParams(); const [query,setQuery]=useState(sp.get("q")??""); const [filter,setFilter]=useState<(typeof STATES)[number]>("all");
- const state=useMemo(()=>runFullScenario(),[]); const q=query.trim().toLowerCase();
+ const {state}=useRunState(); const q=query.trim().toLowerCase();
  const facts=state.facts.filter(f=>(filter==="all"||f.state===filter)&&(!q||JSON.stringify(f).toLowerCase().includes(q)));
  return <Shell query={query} setQuery={setQuery}>
   <PageHero photo={36} kicker="Governed memory" title={<>Every fact has a state, a source, <em>an owner.</em></>}

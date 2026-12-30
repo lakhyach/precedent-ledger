@@ -1,18 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-import { STEPS, initialState, type ScenarioState } from "@/lib/domain";
 import { getMekoAdapter } from "@/lib/meko";
+import { advanceState, getSession, saveSession, sessionCookie } from "@/lib/session";
 
-/** Advance the governed-memory scenario by one step (stateless: client sends current step). */
+/**
+ * Advance the governed-memory run by exactly one step, in order.
+ * State is server-side per session cookie; out-of-order steps get 409.
+ */
 export async function POST(req: NextRequest) {
-  const body = (await req.json().catch(() => ({}))) as { step?: number };
-  const target = Math.min(Math.max(body.step ?? 0, 0), STEPS.length);
-  let state: ScenarioState = initialState();
-  for (let i = 0; i < target; i++) state = STEPS[i].fn(state);
+  const session = getSession(req.headers.get("cookie"));
+  const body = (await req.json().catch(() => ({}))) as { step?: unknown };
+  const result = advanceState(session.state, body.step);
 
-  // Persist the resulting trace/packet through the Meko adapter (load-bearing path).
+  const headers: Record<string, string> = {};
+  if (session.isNew) headers["Set-Cookie"] = sessionCookie(session.id);
+
+  if (!result.ok) {
+    return NextResponse.json(
+      {
+        error: result.error,
+        currentStep: result.currentStep,
+        expectedStep: result.expectedStep,
+        state: session.state,
+      },
+      { status: result.status, headers },
+    );
+  }
+
+  saveSession(session.id, result.state);
+
+  // Persist only the new trace events (and packet, when sealed) via Meko.
   const meko = getMekoAdapter();
-  for (const ev of state.trace) await meko.appendTrace(ev);
-  if (state.packet) await meko.saveArtifact(state.packet);
+  for (const ev of result.state.trace.slice(-result.newTraceCount)) await meko.appendTrace(ev);
+  if (result.state.packet && result.state.step === 5) await meko.saveArtifact(result.state.packet);
 
-  return NextResponse.json({ state, mekoAdapter: meko.kind });
+  return NextResponse.json({ state: result.state, mekoAdapter: meko.kind }, { headers });
 }

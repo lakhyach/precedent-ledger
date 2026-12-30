@@ -17,15 +17,17 @@ export default function Page(){
      <div className="api-btns">
       <button disabled={!!busy} onClick={()=>call("/api/state")}>GET /api/state</button>
       <button disabled={!!busy} onClick={()=>call("/api/benchmarks")}>GET /api/benchmarks</button>
+      <button disabled={!!busy} onClick={()=>call("/api/reset",{method:"POST"})}>POST /api/reset</button>
       {[1,2,3,4,5].map(n=><button key={n} disabled={!!busy}
         onClick={()=>call("/api/decide",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({step:n})})}>POST /api/decide step {n}</button>)}
      </div>
      <pre className="api-out">{busy?`Calling ${busy}…`:out}</pre>
      <div className="table-wrap" style={{marginTop:26}}><table>
       <thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead><tbody>
-      <tr><td><code className="inline">GET /api/state</code></td><td>Agents, seeded state, benchmarks, Meko adapter status</td></tr>
+      <tr><td><code className="inline">GET /api/state</code></td><td>Agents, your persisted session state (memory + run), benchmarks, Meko adapter status</td></tr>
       <tr><td><code className="inline">GET /api/benchmarks</code></td><td>Seeded benchmark rows with method note</td></tr>
-      <tr><td><code className="inline">POST /api/decide</code></td><td>Advance the governed run one step, persisted through the Meko adapter</td></tr>
+      <tr><td><code className="inline">POST /api/reset</code></td><td>Reset memory + run together to the seeded workspace</td></tr>
+      <tr><td><code className="inline">POST /api/decide</code></td><td>Advance the governed run exactly one step, in order (409 if out of order), persisted server-side per session</td></tr>
       </tbody></table></div>
     </div>
    </div>

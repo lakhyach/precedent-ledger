@@ -80,3 +80,50 @@ describe("contact form", () => {
     expect(contactMailto(good.value!)).toContain("mailto:lakhya.support@gmail.com");
   });
 });
+
+import { advanceState, getSession, resetSession, saveSession } from "@/lib/session";
+describe("server session step sequencing", () => {
+  it("rejects skipping ahead with 409 and names the expected step", () => {
+    const r = advanceState(initialState(), 3);
+    expect(r.ok).toBe(false);
+    if (!r.ok) { expect(r.status).toBe(409); expect(r.expectedStep).toBe(1); expect(r.currentStep).toBe(0); }
+  });
+  it("rejects repeats and steps past the seal with 409", () => {
+    const s1 = advanceState(initialState(), 1);
+    expect(s1.ok).toBe(true);
+    if (s1.ok) {
+      const repeat = advanceState(s1.state, 1);
+      expect(repeat.ok).toBe(false);
+      if (!repeat.ok) expect(repeat.status).toBe(409);
+    }
+    const sealed = advanceState(runFullScenario(), 5);
+    expect(sealed.ok).toBe(false);
+    if (!sealed.ok) { expect(sealed.status).toBe(409); expect(sealed.expectedStep).toBeNull(); }
+  });
+  it("rejects invalid steps with 400", () => {
+    for (const bad of [0, 6, 1.5, "2", undefined]) {
+      const r = advanceState(initialState(), bad);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.status).toBe(400);
+    }
+  });
+  it("persists per session and reset clears memory + run together", () => {
+    const a = getSession(null);
+    const adv = advanceState(a.state, 1);
+    if (!adv.ok) throw new Error("step 1 should pass");
+    const adv2 = advanceState(adv.state, 2);
+    if (!adv2.ok) throw new Error("step 2 should pass");
+    saveSession(a.id, adv2.state);
+    const again = getSession(`pl_session=${a.id}`);
+    expect(again.isNew).toBe(false);
+    expect(again.state.step).toBe(2);
+    expect(again.state.facts.find((f) => f.id === "fact-term-15")?.state).toBe("shared");
+    const reset = resetSession(a.id);
+    expect(reset.step).toBe(0);
+    expect(reset.packet).toBeNull();
+    expect(reset.facts.find((f) => f.id === "fact-term-15")?.state).toBe("proposed");
+    expect(getSession(`pl_session=${a.id}`).state.step).toBe(0);
+    // a different visitor is unaffected
+    expect(getSession(null).state.step).toBe(0);
+  });
+});

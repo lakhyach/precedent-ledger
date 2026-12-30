@@ -65,19 +65,22 @@ function FootLink({href,label,external=false}:{href:string;label:string;external
     : <Link className="foot-link roll" data-label={label} href={href}>{label}</Link>;
 }
 
+/** Module-level cache so the Memory count never flickers back to a placeholder on navigation. */
+let cachedMemoryCount:number|null=null;
+
 export function Shell({children,darkHero=false}:{children:React.ReactNode;query?:string;setQuery?:(v:string)=>void;darkHero?:boolean}) {
   const pathname=usePathname();
   const [menu,setMenu]=useState(false);
-  const [memoryCount,setMemoryCount]=useState<number|null>(null);
+  const [memoryCount,setMemoryCount]=useState<number|null>(cachedMemoryCount);
   useEffect(()=>{setMenu(false);},[pathname]);
   useEffect(()=>{let live=true;
     fetch("/api/state").then(r=>r.ok?r.json():Promise.reject()).then(d=>{
       const n=d?.memoryCount ?? d?.state?.facts?.length;
-      if(live&&typeof n==="number") setMemoryCount(n);
+      if(live&&typeof n==="number"){cachedMemoryCount=n;setMemoryCount(n);}
     }).catch(()=>{});
     return()=>{live=false;};
   },[pathname]);
-  const memoryLabel=`Memory (${memoryCount??"…"})`;
+  const memoryLabel=memoryCount===null?"Memory":`Memory (${memoryCount})`;
   return <>
     <header className={`topnav ${darkHero?"on-dark":""} ${menu?"menu-open":""}`}>
       <div className="topnav-in">

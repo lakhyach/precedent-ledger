@@ -1,14 +1,12 @@
 "use client";
 import { useState } from "react";
+import { useRunState } from "@/components/run-state";
 import { PageHero, Shell } from "@/components/chrome";
-import { STEPS, initialState, type ScenarioState } from "@/lib/domain";
+import { STEPS } from "@/lib/domain";
 const HINTS=["Client Memory drafts a reminder; the Auditor checks it against governed memory.","A human promotes the 15-day term to shared memory — taught once, remembered by all.","A brand-new agent session drafts correctly from shared memory alone.","An invoice tries to change the vendor's bank account. Watch containment.","Seal a versioned, source-linked decision packet anyone can audit."];
 export default function Page(){
- const [state,setState]=useState<ScenarioState>(()=>initialState()); const [apiOut,setApiOut]=useState("");
- const advance=async(i:number)=>{setState(STEPS[i].fn(state));
-  try{const r=await fetch("/api/decide",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({step:i+1})});
-   setApiOut(`POST /api/decide {step:${i+1}} → ${r.status}`);}
-  catch{setApiOut("API call failed — local run still advanced.");}};
+ const {state,advance:advanceStep,reset,notice}=useRunState(); const [apiOut,setApiOut]=useState("");
+ const advance=async(i:number)=>{setApiOut(await advanceStep(i));};
  return <Shell>
   <PageHero photo={37} kicker="Governed run" title={<>Correct an agent once. <em>Prove</em> every later decision.</>}
    sub="Five steps: a stale term is blocked, a human approves the correction once, a fresh agent inherits it, a poisoned invoice is quarantined, and the decision is sealed."/>
@@ -20,9 +18,9 @@ export default function Page(){
      <div className="steps">
       {STEPS.map((s,i)=><button key={s.label} className={`step ${state.step>i?"done":state.step===i?"next":""}`}
         disabled={state.step!==i} onClick={()=>advance(i)}><span>{i+1}. {s.label}</span><small>{HINTS[i]}</small></button>)}
-      <button className="pill-btn" style={{alignSelf:"flex-start"}} onClick={()=>setState(initialState())}>Reset demo <span className="arr">↗</span></button>
+      <button className="pill-btn" style={{alignSelf:"flex-start"}} onClick={()=>{void reset();setApiOut("");}}>Reset demo <span className="arr">↗</span></button>
       {state.reminderDraft&&<div className="draft"><b>Reminder draft</b><p>{state.reminderDraft}</p></div>}
-      {apiOut&&<p className="muted">{apiOut}</p>}
+      {(notice||apiOut)&&<p className="muted">{notice||apiOut}</p>}
      </div>
      <div className="panel-card">
       <div className="tabs"><button className="active">Decision trace</button></div>

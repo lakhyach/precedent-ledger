@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AGENTS, STEPS, benchmarks, initialState, type ScenarioState } from "@/lib/domain";
+import { AGENTS, STEPS, benchmarks } from "@/lib/domain";
 import { AgentIcon, CardArt, HeroArt, PHOTO_META, photoSrcSet, Shell } from "@/components/chrome";
 import { PricingCards } from "@/components/pricing";
+import { useRunState } from "@/components/run-state";
 
 const HINTS = [
   "Client Memory drafts a reminder; the Auditor checks it against governed memory.",
@@ -32,7 +33,7 @@ const NEWS = [
 ] as const;
 
 export default function Home() {
-  const [state,setState]=useState<ScenarioState>(()=>initialState());
+  const {state,advance:advanceStep,reset}=useRunState();
   const [tab,setTab]=useState<(typeof TABS)[number]>("Memory");
   const [query,setQuery]=useState("");
   const [selected,setSelected]=useState("auditor");
@@ -45,12 +46,7 @@ export default function Home() {
   const q=query.trim().toLowerCase();
   const facts=state.facts.filter(f=>!q||JSON.stringify(f).toLowerCase().includes(q));
 
-  const advance=async(i:number)=>{
-    setState(STEPS[i].fn(state));
-    try{const r=await fetch("/api/decide",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({step:i+1})});
-      setApiOut(`POST /api/decide {step:${i+1}} → ${r.status}\n`+(await r.text()).slice(0,900));}
-    catch{setApiOut("POST /api/decide failed — local run still advanced.");}
-  };
+  const advance=async(i:number)=>{setApiOut(await advanceStep(i));};
   const callApi=async(path:string)=>{
     setApiBusy(path);
     try{const r=await fetch(path);setApiOut(`GET ${path} → ${r.status}\n`+(await r.text()).slice(0,1400));}
@@ -184,7 +180,7 @@ export default function Home() {
             {STEPS.map((s,i)=><button key={s.label} className={`step ${state.step>i?"done":state.step===i?"next":""}`}
               disabled={state.step!==i} onClick={()=>advance(i)}>
               <span>{i+1}. {s.label}</span><small>{HINTS[i]}</small></button>)}
-            <button className="pill-btn" style={{alignSelf:"flex-start"}} onClick={()=>setState(initialState())}>Reset demo <span className="arr">↗</span></button>
+            <button className="pill-btn" style={{alignSelf:"flex-start"}} onClick={()=>void reset()}>Reset demo <span className="arr">↗</span></button>
             {state.reminderDraft&&<div className="draft"><b>Reminder draft</b><p>{state.reminderDraft}</p></div>}
           </div>
           <div className="panel-card">
