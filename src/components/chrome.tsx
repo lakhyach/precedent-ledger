@@ -79,7 +79,7 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
   },[pathname]);
   const memoryLabel=`Memory (${memoryCount??"…"})`;
   return <>
-    <header className={`topnav ${menu?"menu-open":""}`}>
+    <header className={`topnav ${darkHero?"on-dark":""} ${menu?"menu-open":""}`}>
       <div className="topnav-in">
         <Link className="brand" href="/" aria-label="Precedent Ledger home">Precedent Ledger<i>.</i></Link>
         <nav className="nav-links" aria-label="Primary">

@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { PageHero, Shell } from "@/components/chrome";
 const CHANGES=[
+ ["v1.6","31 Dec 2026","Light-grey navbar, hero settle",[
+  "Navbar over the hero is light grey on the dark photograph, like the reference; inner pages keep dark text on warm paper.",
+  "Hero headline ends with a full stop; the hero image settles full-bleed with a slow scale as the loading screen lifts.",
+  "Mobile and tablet use a three-line hamburger opening a black full-screen menu with staggered link reveals."]],
  ["v1.5","31 Dec 2026","Reference pricing, black footer, softer motion",[
   "Pricing cards rebuilt to the reference: black cards, yearly price top-right, title and description bottom-left, on home and pricing.",
   "Footer is black with navbar-style rollover links; the section above it is light. Marquee logos are muted grey on white.",

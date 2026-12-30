@@ -66,7 +66,7 @@ export default function Home() {
       <div className="hero-art"><HeroArt/></div><div className="hero-shade"/>
       <div className="hero-in">
         <div className="hero-grid">
-          <h1 className="rv in"><span className="mask-line"><span>Governed memory</span></span><span className="mask-line"><span>for finance agents</span></span></h1>
+          <h1 className="rv in"><span className="mask-line"><span>Governed memory</span></span><span className="mask-line"><span>for finance agents.</span></span></h1>
           <div className="hero-side rv d2">
             <p>Correct an agent once, promote it with human approval, and prove every decision. Precedent Ledger blocks stale or poisoned facts before money moves — and seals each outcome with its sources.</p>
             <div className="hero-ctas">

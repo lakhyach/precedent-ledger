@@ -455,3 +455,58 @@ html.loaded .hero-art img{animation:heroZoom 3.6s cubic-bezier(.22,1,.36,1) forw
  .topnav-in{position:relative;z-index:80}
 }
 @media(prefers-reduced-motion:reduce){.mobile-menu,.mobile-menu a{animation:none;opacity:1}.hero-art{transition:none;clip-path:none}}
+
+/* ===== v19: reference navbar + hero ===== */
+/* Navbar over hero: light grey text on dark photo (reference screenshot).
+   Brand near-white, links light grey, rollover twin pure white. Inner
+   pages (no .on-dark) keep dark ink on warm paper. */
+.topnav.on-dark{color:#E9E7E2}
+.topnav.on-dark .brand{color:#F4F3F1}
+.topnav.on-dark .brand i{color:#C9BBA6}
+.topnav.on-dark .roll::before{color:#DCD9D3}
+.topnav.on-dark .roll::after{color:#FFFFFF}
+.topnav.on-dark .burger{color:#E9E7E2}
+.topnav.menu-open{color:#fff}
+.topnav.menu-open .brand{color:#fff}
+.topnav.menu-open .burger{color:#fff}
+/* Dark top shade again so light-grey nav reads over the photograph */
+.hero-shade{background:linear-gradient(180deg,rgba(12,11,10,.58),rgba(12,11,10,.22) 30%,rgba(12,11,10,.20) 48%,rgba(12,11,10,.62) 78%,rgba(12,11,10,.86))}
+/* Hero animation (reference): full-bleed image, no inset clip card.
+   As the grey loading screen lifts, the photograph settles from a slow
+   1.18 scale + slight darkening to rest over ~4s; headline lines mask
+   up staggered, copy/CTAs fade up after, navbar fades down into place. */
+.hero-art{clip-path:none;transition:none}
+.hero-art img{transform:scale(1.18);filter:brightness(.82)}
+html.loaded .hero-art img{animation:heroSettle 4s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes heroSettle{from{transform:scale(1.18);filter:brightness(.82)}to{transform:scale(1);filter:brightness(1)}}
+html:not(.loaded) .hero .mask-line>span{transform:translateY(110%)}
+html.loaded .hero .mask-line>span{transition:transform 1.3s cubic-bezier(.22,1,.36,1) .35s}
+html.loaded .hero .mask-line:nth-child(2)>span{transition-delay:.52s}
+html.loaded .hero-side{transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .8s,transform 1.1s cubic-bezier(.22,1,.36,1) .8s}
+html:not(.loaded) .topnav.on-dark{opacity:0;transform:translateY(-14px)}
+html.loaded .topnav.on-dark{opacity:1;transform:none;transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .25s,transform 1.1s cubic-bezier(.22,1,.36,1) .25s}
+@media(prefers-reduced-motion:reduce){
+ .hero-art img{transform:none;filter:none;animation:none}
+ html:not(.loaded) .topnav.on-dark{opacity:1;transform:none}
+}
+
+/* ===== v20: mobile/tablet menu fit, hover, CTA ===== */
+@media(max-width:991px){
+ /* Clear gap below wordmark/burger row — first link never overlaps it */
+ .mobile-menu{padding:128px var(--pad) calc(36px + env(safe-area-inset-bottom))}
+ /* Compact rows so all 11 links + CTA fit one screen (no clipping) */
+ .mobile-menu a{font-size:clamp(25px,4.6vw,34px);line-height:1.25;padding:10px 0;flex:none;
+   opacity:1;animation:menuLink .8s cubic-bezier(.22,1,.36,1) backwards;
+   transition:transform .55s cubic-bezier(.22,1,.36,1),color .45s,padding-left .55s cubic-bezier(.22,1,.36,1)}
+ .mobile-menu a:hover,.mobile-menu a:focus-visible{transform:translateX(10px);color:#C9BBA6;padding-left:6px}
+ .mobile-menu a:not(.pill-btn)::after{content:"↗";float:right;font-size:.55em;color:#C9BBA6;opacity:0;transform:translate(-6px,6px);transition:opacity .45s,transform .55s cubic-bezier(.22,1,.36,1)}
+ .mobile-menu a:not(.pill-btn):hover::after,.mobile-menu a:not(.pill-btn):focus-visible::after{opacity:1;transform:none}
+ /* CTA: full pill padding, never clipped by menu bottom */
+ .mobile-menu .pill-btn{align-self:flex-start;margin:26px 0 4px;padding:14px 26px;border-bottom:1px solid #fff;font-size:15px;line-height:1;flex:none}
+ .mobile-menu .pill-btn:hover{transform:translateX(6px)}
+}
+@media(max-width:480px){
+ .mobile-menu{padding-top:116px}
+ .mobile-menu a{font-size:25px;padding:9px 0}
+}
+@media(prefers-reduced-motion:reduce){.mobile-menu a{animation:none;transition:none}}
