@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { PageHero, Shell } from "@/components/chrome";
 const CHANGES=[
+ ["v1.5","31 Dec 2026","Reference pricing, black footer, softer motion",[
+  "Pricing cards rebuilt to the reference: black cards, yearly price top-right, title and description bottom-left, on home and pricing.",
+  "Footer is black with navbar-style rollover links; the section above it is light. Marquee logos are muted grey on white.",
+  "Testimonial names stand alone; hero image slow-zooms as the loading screen lifts; rollover hover is slower and softer."]],
  ["v1.4","30 Dec 2026","Clean footer, live count, real contact",[
   "Footer rebuilt with no repeated or navbar links: Location, Contact, Socials, Resources.",
   "Navbar Memory count is live from /api/state; hero and every section use unique content-matched 4K imagery.",

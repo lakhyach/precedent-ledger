@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AGENTS, STEPS, benchmarks, initialState, type ScenarioState } from "@/lib/domain";
 import { AgentIcon, CardArt, HeroArt, PHOTO_META, photoSrcSet, Shell } from "@/components/chrome";
+import { PricingCards } from "@/components/pricing";
 
 const HINTS = [
   "Client Memory drafts a reminder; the Auditor checks it against governed memory.",
@@ -19,9 +20,9 @@ const APPROACH = [
   ["Seal the decision packet","Every outcome is sealed with its rationale, sources and approvals — a versioned packet an auditor, founder or client can verify long after the agents have moved on.","Source-linked rationale","Versioned, digest-sealed","Replayable decision trace"],
 ] as const;
 const QUOTES = [
-  ["The reminder went out on the new 15-day term without anyone re-briefing the agent. That is the whole product.","Human approver","Fictional workspace · correction approved once","#C9BBA6"],
-  ["I blocked the draft before it used a superseded term, then quarantined a bank change that conflicted with the verified record.","Auditor agent","Permission: block & quarantine","#a8b8a2"],
-  ["A fresh session read shared memory only — term, tone, sources — and drafted correctly the first time.","Reconciliation agent","Permission: read shared memory","#b9c4d6"],
+  ["The reminder went out on the new 15-day term without anyone re-briefing the agent. That is the whole product.","Human approver","Fictional workspace · correction approved once"],
+  ["I blocked the draft before it used a superseded term, then quarantined a bank change that conflicted with the verified record.","Auditor agent","Permission: block & quarantine"],
+  ["A fresh session read shared memory only — term, tone, sources — and drafted correctly the first time.","Reconciliation agent","Permission: read shared memory"],
 ] as const;
 const NEWS = [
   ["Memory governance","Why superseded facts should never be deleted","Deleting the old term destroys the audit trail. Keeping it, marked superseded, proves what changed and when.","/memory"],
@@ -74,7 +75,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div className="hero-meta rv d3"><span>4 finance agents</span><span>1 governed memory</span><span>Built on Meko · ContextCon</span><span>Fictional workspace · seeded benchmarks, labelled</span></div>
+        <div className="hero-meta">4 finance agents · 1 governed memory · Built on Meko</div>
       </div>
     </section>
 
@@ -85,7 +86,7 @@ export default function Home() {
           {[0,1].map(copy=><div className="marquee-group" key={copy} aria-hidden={copy===1}>
             <a className="strip-logo" href="https://zancta.tech" target="_blank" rel="noreferrer"><img src="/zancta-logo.svg" alt="ZANCTA logo"/>ZANCTA</a>
             <a className="strip-logo" href="https://bergscope.com" target="_blank" rel="noreferrer"><img src="/bergscope-logo.svg" alt="Bergscope logo"/>Bergscope</a>
-            <Link className="strip-logo" href="/why-meko"><img src="/logos/meko.svg" alt="Meko context logo" style={{width:"auto",height:30}}/></Link>
+            <Link className="strip-logo" href="/why-meko"><img src="/logos/meko.svg" alt="Meko context logo"/></Link>
             <Link className="strip-logo wordmark" href="/why-meko">contextcon.</Link>
             <a className="strip-logo" href="https://github.com/lakhyach/precedent-ledger" target="_blank" rel="noreferrer"><img src="/logos/github.svg" alt="GitHub logo"/>GitHub</a>
             <a className="strip-logo" href="https://precedent-ledger.vercel.app" target="_blank" rel="noreferrer"><img src="/logos/vercel.svg" alt="Vercel logo"/>Vercel</a>
@@ -232,10 +233,9 @@ export default function Home() {
       <div className="testi rv">
         <span className="eyebrow on-dark">From the workspace</span>
         <div className="testi-viewport"><div className="testi-track" style={{transform:`translateX(-${quote*100}%)`}}>
-          {QUOTES.map(([text,who,meta,color])=><div className="testi-slide" key={who}>
+          {QUOTES.map(([text,who,meta])=><div className="testi-slide" key={who}>
             <p className="big-quote">“{text}”</p>
-            <div className="testi-who"><span className="avatar" style={{background:color}}>{who[0]}</span>
-              <div><b>{who}</b><span>{meta}</span></div></div>
+            <div className="testi-who"><b>{who}</b><span>{meta}</span></div>
           </div>)}
         </div></div>
         <div className="testi-nav">
@@ -248,21 +248,9 @@ export default function Home() {
 
     {/* ---------- PRICING ---------- */}
     <section className="block" style={{paddingTop:0}}><div className="wrap">
-      <div className="sec-head rv"><div><span className="eyebrow">Engagement</span><h2>Start with one workspace.</h2></div>
-        <Link className="pill-btn" href="/pricing">Get Started <span className="arr">↗</span></Link></div>
-      <div className="price-grid">
-        {[
-          ["Pilot","₹4,999","one workspace","Prove governed memory on a single finance workflow.",["4 agents, 1 shared memory","Human promotion approvals","Decision packets + trace","Seeded benchmark report"],false],
-          ["Studio","₹14,999","/ month","For teams whose agents touch client money weekly.",["Everything in Pilot","Quarantine + re-verification flow","API access to state & decisions","Meko workspace integration"],true],
-          ["Firm","Custom","","For CA firms standardising agent memory across clients.",["Everything in Studio","Per-client memory partitions","Auditor seats & exports","Priority support"],false],
-        ].map(([tier,amount,per,desc,feats,feat],i)=>
-          <article className={`price rv d${i} ${feat?"featured":""}`} key={String(tier)}>
-            <div className="tier"><span>{tier}</span>{feat?<em>Most chosen</em>:null}</div>
-            <div className="amount">{amount} <small>{per}</small></div><p>{desc}</p>
-            <ul>{(feats as string[]).map(f=><li key={f}>{f}</li>)}</ul>
-            <Link className={`pill-btn ${feat?"light-solid":"light"}`} href="/run">Start with the run <span className="arr">↗</span></Link>
-          </article>)}
-      </div>
+      <div className="rv" style={{marginBottom:44}}><span className="eyebrow">Offers</span>
+        <h2 style={{fontSize:"clamp(34px,3.3vw,48px)"}}>Choose the right plan<br/>for your governed memory.</h2></div>
+      <PricingCards href="/pricing"/>
     </div></section>
 
     {/* ---------- NEWS ---------- */}
@@ -282,10 +270,10 @@ export default function Home() {
     {/* ---------- CTA ---------- */}
     <section className="block" style={{paddingTop:0}}><div className="wrap">
       <div className="cta-band rv">
-        <span className="eyebrow on-dark">ContextCon · Built on Meko</span>
+        <span className="eyebrow">ContextCon · Built on Meko</span>
         <h2>Teach your agents once. Prove it forever.</h2>
         <p>Run the five governed steps, inspect the memory, and reproduce every benchmark from the live API.</p>
-        <button className="pill-btn light-solid" onClick={start}>Start the Governed Run <span className="arr">↗</span></button>
+        <button className="pill-btn solid" onClick={start}>Start the Governed Run <span className="arr">↗</span></button>
       </div>
     </div></section>
   </Shell>;

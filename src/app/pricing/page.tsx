@@ -2,11 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { PageHero, Shell } from "@/components/chrome";
-const TIERS=[
- ["Pilot","₹4,999","one workspace","Prove governed memory on a single finance workflow.",["4 agents, 1 shared memory","Human promotion approvals","Decision packets + trace","Seeded benchmark report"],false],
- ["Studio","₹14,999","/ month","For teams whose agents touch client money weekly.",["Everything in Pilot","Quarantine + re-verification flow","API access to state & decisions","Meko workspace integration"],true],
- ["Firm","Custom","","For CA firms standardising agent memory across clients.",["Everything in Studio","Per-client memory partitions","Auditor seats & exports","Priority support"],false],
-] as const;
+import { PricingCards, TIERS } from "@/components/pricing";
 const FAQ=[
  ["Is the demo data real?","No. Kaveri Studio, Northbeam Traders and every invoice are fictional, built to demonstrate the governance mechanism honestly."],
  ["Are the benchmarks production numbers?","No — they are computed from 40 fictional seeded runs and labelled as such everywhere, including the API response."],
@@ -20,14 +16,11 @@ export default function Page(){
    sub="Illustrative pilot tiers for the ContextCon demo. The governed run, memory and API on this site are free to explore."
    cta="Run the Free Demo" ctaHref="/run"/>
   <section className="page-section"><div className="wrap">
-   <div className="price-grid">
-    {TIERS.map(([tier,amount,per,desc,feats,feat],i)=>
-     <article className={`price rv d${i} ${feat?"featured":""}`} key={tier}>
-      <div className="tier"><span>{tier}</span>{feat?<em>Most chosen</em>:null}</div>
-      <div className="amount">{amount} <small>{per}</small></div><p>{desc}</p>
-      <ul>{feats.map(f=><li key={f}>{f}</li>)}</ul>
-      <Link className={`pill-btn ${feat?"light-solid":"light"}`} href="/contact">Talk to us <span className="arr">↗</span></Link>
-     </article>)}
+   <div className="rv" style={{marginBottom:44}}><span className="eyebrow">Offers</span>
+    <h2 style={{fontSize:"clamp(34px,3.3vw,48px)"}}>Choose the right plan<br/>for your governed memory.</h2></div>
+   <PricingCards href="/contact"/>
+   <div className="price-feats">
+    {TIERS.map(([tier,,,feats])=><ul key={tier} aria-label={`${tier} features`}>{feats.map(f=><li key={f}>{f}</li>)}</ul>)}
    </div>
    <h2 className="page-h2 rv">Questions, answered plainly</h2>
    <div className="acc rv">

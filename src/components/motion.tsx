@@ -56,7 +56,7 @@ export function Loader() {
   const [phase,setPhase]=useState<"in"|"out"|"gone">("in");
   useEffect(()=>{
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t1=setTimeout(()=>setPhase("out"),reduced?150:1450);
+    const t1=setTimeout(()=>{setPhase("out");document.documentElement.classList.add("loaded");},reduced?150:1450);
     const t2=setTimeout(()=>setPhase("gone"),reduced?250:2250);
     return ()=>{clearTimeout(t1);clearTimeout(t2);};
   },[]);

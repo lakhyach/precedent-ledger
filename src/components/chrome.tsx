@@ -61,8 +61,8 @@ export function RollLink({href,label,active}:{href:string;label:string;active?:b
 }
 function FootLink({href,label,external=false}:{href:string;label:string;external?:boolean}) {
   return external
-    ? <a className="foot-link" href={href} target="_blank" rel="noreferrer">{label}</a>
-    : <Link className="foot-link" href={href}>{label}</Link>;
+    ? <a className="foot-link roll" data-label={label} href={href} target="_blank" rel="noreferrer">{label}</a>
+    : <Link className="foot-link roll" data-label={label} href={href}>{label}</Link>;
 }
 
 export function Shell({children,darkHero=false}:{children:React.ReactNode;query?:string;setQuery?:(v:string)=>void;darkHero?:boolean}) {
@@ -105,7 +105,7 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
             <p className="foot-tag">Governed collective memory for finance agents. Correct once, prove every decision.</p>
           </div>
           <div><h4>Location</h4><p>Guwahati, Assam<br/>India</p><p>Fictional demo workspace — Kaveri Studio &amp; Northbeam Traders.</p></div>
-          <div><h4>Contact</h4><a className="foot-link" href="mailto:lakhya.support@gmail.com">lakhya.support@gmail.com</a></div>
+          <div><h4>Contact</h4><a className="foot-link roll" data-label="lakhya.support@gmail.com" href="mailto:lakhya.support@gmail.com">lakhya.support@gmail.com</a></div>
           <div><h4>Socials</h4>
             <FootLink external href="https://github.com/lakhyach" label="GitHub ↗"/>
             <FootLink external href="https://github.com/lakhyach/precedent-ledger" label="Repository ↗"/>
