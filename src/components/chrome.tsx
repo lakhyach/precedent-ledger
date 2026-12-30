@@ -48,6 +48,8 @@ export const PHOTO_META:{src:string;alt:string}[]=[
  {src:px(5691263),alt:"Classical bank building illuminated at night"},
  {src:px(18665383),alt:"Warm classical interior with columns and glass doors"},
  {src:px(7057680),alt:"Circular multi-level library of shared bookshelves"},
+ {src:px(590041),alt:"Magnifying glass over audit documents and charts"},
+ {src:px(265087),alt:"Analytics dashboard with efficiency graphs on a laptop"},
 ];
 export const PHOTOS=PHOTO_META.map(p=>p.src);
 /** Responsive delivery: 4K source stays available, browsers pick a sane size. */
@@ -118,6 +120,8 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
           <div><h4>Resources</h4>
             <FootLink href="/api" label="API"/>
             <FootLink href="/why-meko" label="Why Meko"/>
+            <FootLink href="/audit" label="Audit Replay"/>
+            <FootLink href="/metrics" label="Token Metrics"/>
             <FootLink href="/benchmarks" label="Benchmarks"/>
             <FootLink href="/agents" label="Agents"/>
             <FootLink href="/careers" label="Careers"/>

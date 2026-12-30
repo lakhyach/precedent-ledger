@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { PageHero, Shell } from "@/components/chrome";
+import { CONVERSATIONS } from "@/lib/grand";
+import { useState } from "react";
 const MAP=[
  ["Conversations","Threads become proposed facts with sources attached.","/memory"],
  ["Promotion","Private → proposed → approved → shared, human-gated.","/run"],
@@ -10,6 +12,10 @@ const MAP=[
  ["Shared knowledge","Approved facts inherited by fresh agent sessions.","/agents"],
 ] as const;
 export default function Page(){
+ const [msg,setMsg]=useState("");
+ async function propose(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const f=new FormData(e.currentTarget);
+  const r=await fetch("/api/collaborate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(f))});
+  const d=await r.json(); setMsg(r.ok?`Proposed ✓ ${d.fact.id} — awaiting human promotion, not yet shared.`:(d.error??"Failed"));}
  return <Shell>
   <PageHero photo={39} kicker="Why Meko" title={<>Remove Meko, and there is <em>no memory</em> to govern.</>}
    sub="Precedent Ledger is built on the Meko context layer: conversations, learnings, shared knowledge, artifacts and traces are load-bearing, not decoration."
@@ -36,5 +42,20 @@ export default function Page(){
      <p className="muted" style={{marginTop:20}}>Every capability flows through <code className="inline">src/lib/meko.ts</code> — an adapter interface with an in-memory seeded demo and an HTTP adapter for a live Meko workspace.</p>
     </div>
    </div>
+  <h2 className="page-h2 rv">Conversations that became memory</h2>
+   <div className="light-panel rv"><div className="panel">{CONVERSATIONS.map(c=><p key={c.id}><b>{c.agent}</b> · {c.thread} — {c.excerpt} <span className="muted">→ {c.proposedFactId}</span></p>)}</div></div>
+   <h2 className="page-h2 rv">Collaborate: propose a fact</h2>
+   <div className="light-panel rv"><div className="panel">
+    <p className="muted">Shared-memory collaboration with due process: proposals enter as <b>proposed</b>, never shared, until a human promotes them.</p>
+    <form onSubmit={propose} style={{display:"grid",gap:10,maxWidth:560}}>
+     <input name="subject" placeholder="Subject (e.g. Kaveri Studio)" required/>
+     <input name="predicate" placeholder="Predicate (e.g. payment term)" required/>
+     <input name="value" placeholder="Value (e.g. 15 days)" required/>
+     <input name="source" placeholder="Source (document / thread)" required/>
+     <button className="pill-btn solid" type="submit">Propose fact <span className="arr">↗</span></button>
+     {msg&&<p role="status">{msg}</p>}
+    </form>
+    <p style={{marginTop:16}}><Link className="pill-btn" href="/audit">Audit replay</Link>{" "}<Link className="pill-btn" href="/metrics">Token metrics</Link>{" "}<Link className="pill-btn" href="/api/ledger">Postgres ledger query</Link></p>
+   </div></div>
   </div></section></Shell>;
 }
