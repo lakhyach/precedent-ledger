@@ -8,7 +8,11 @@ Lakhyajit Changmai (ZANCTA / Bergscope), Guwahati, India.
 
 ![Stack](https://img.shields.io/badge/Next.js-15-black) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
-**Live app:** https://precedent-ledger.vercel.app · **Repo:** https://github.com/lakhyach/precedent-ledger
+**Live app:** https://precedent-ledger.vercel.app · **Demo video (3:39):** https://youtu.be/_mscRrjwXSQ · **Repo:** https://github.com/lakhyach/precedent-ledger
+
+ContextCon entry — **Theme 7: Show Your Work (Best Auditability)**. The demo video walks the
+full governed run, audit replay, token metrics and Meko mapping; the same links are in the
+live site footer (Resources → Demo Video, Socials → YouTube).
 
 Screenshot gallery: [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md) (desktop/tablet/mobile, loader, menu, pricing, run console).
 
@@ -37,6 +41,17 @@ A chatbot with a memory sidebar fixes none of these. Memory needs **governance**
 5. **Sealed decision packet** — decision, rationale, sources, approvals and digest in
    one versioned artefact a CA or auditor can verify without trusting any agent.
 
+### Show Your Work: 10 trace events, one audit report
+
+The full run emits **10 ordered trace events (t0–t9)**, each with actor, action, detail
+and outcome: workspace seeded → reminder drafted → stale send blocked → human approval →
+memory promoted → fresh-agent replay → poisoned invoice ingested → fact quarantined →
+packet sealed → **audit report generated**. `/audit` replays them as six snapshots
+(steps 0–5) with the fact table at each step, and `GET /api/audit?step=N` returns the
+same snapshot plus a resume instruction. Every new trace event and the sealed packet are
+also written to the live Meko datapack as artifacts (`trace-t1.json` … `trace-t9.json`,
+`packet-PKT-2026-0042.json`) — see [`docs/MEKO.md`](docs/MEKO.md).
+
 ## Why Meko is load-bearing
 
 Remove Meko and there is no memory to govern. Conversations → proposed learnings,
@@ -54,10 +69,14 @@ npm run typecheck  # tsc --noEmit
 npm run build      # production build
 ```
 
-The demo runs on an in-memory Meko adapter seeded with **fictional** data
-(Kaveri Studio, Northbeam Traders — no real client, tax or banking data).
-To use a live Meko workspace, copy `.env.example` to `.env.local` and set
-`MEKO_API_URL`, `MEKO_API_KEY`, `MEKO_WORKSPACE_ID`.
+With no keys, the demo runs on an in-memory Meko adapter seeded with **fictional** data
+(Kaveri Studio, Northbeam Traders — no real client, tax or banking data), so judges can
+run everything offline. The production deployment sets `MEKO_API_URL`, `MEKO_API_KEY`
+and `MEKO_DATAPACK_ID` (legacy alias `MEKO_WORKSPACE_ID` also accepted), so run steps
+persist trace/packet artifacts to the live Meko datapack; `GET /api/state` reports
+`meko.adapter: "http"` there and each `POST /api/decide` returns
+`meko: {adapter, status, persisted}`. To use your own workspace locally, copy
+`.env.example` to `.env.local` and set the same three variables.
 
 ## Pages
 
@@ -70,6 +89,8 @@ To use a live Meko workspace, copy `.env.example` to `.env.local` and set
 | `/benchmarks` | Seeded benchmark bars with provenance labels |
 | `/api` | Live endpoint explorer (state / benchmarks / decide 1-5) |
 | `/why-meko` | Meko capability mapping |
+| `/audit` | Audit replay scrubber (steps 0–5), fact table + trace at each step |
+| `/metrics` | Token efficiency measured baseline vs retrieved shared facts |
 | `/about` `/team` `/case-studies` `/news` `/careers` | Company pages, same design system |
 | `/pricing` | Pilot ₹2,999/mo · Studio ₹7,999/mo · Firm ₹19,999/mo + FAQ |
 | `/contact` | Real contact form (`POST /api/contact` + email-draft fallback) |
@@ -83,6 +104,11 @@ To use a live Meko workspace, copy `.env.example` to `.env.local` and set
 | `POST /api/decide` `{step}` | Advance the governed scenario; persists trace/packet via Meko adapter |
 | `GET /api/benchmarks` | Seeded benchmark rows with provenance label |
 | `POST /api/contact` | Validated contact submission (honeypot); returns ID + pre-filled `mailto:` draft as durable delivery path |
+| `GET /api/audit?step=N` | Audit snapshot at step N (facts, trace, packet) + resume instruction |
+| `GET /api/metrics` | Token efficiency (987 → 67, 93.2% saved) + benchmarks + judging map |
+| `GET /api/ledger?q=…` | Postgres-style query over governed facts (Meko Postgres-in-context) |
+| `POST /api/collaborate` | Propose a fact from any agent/human; enters `proposed`, human promotion required |
+| `POST /api/reset` | Reset memory + run to the seeded workspace for this session |
 
 ## Seeded benchmark (labelled, reproducible)
 
@@ -103,12 +129,13 @@ Reproduce: `GET /api/benchmarks` or `npm test` (arithmetic is unit-tested).
 ```
 src/lib/domain.ts   Agents, facts, governance state machine, scenario, benchmarks
 src/lib/meko.ts     Meko adapter interface + in-memory & HTTP implementations
-src/app/**/page.tsx 17 pages in one editorial design system
+src/app/**/page.tsx 19 pages in one editorial design system
 src/components/     chrome (nav/live Memory count/menu/footer/loader), motion, pricing
 src/lib/contact.ts  Contact validation + storage
-src/app/api/*       state / decide / benchmarks route handlers
+src/app/api/*       state / decide / audit / metrics / ledger / collaborate / reset / benchmarks / contact
 tests/              Vitest: blocking, promotion, quarantine, packet, adapter
-docs/MEKO.md        Capability mapping + live-workspace setup
+docs/MEKO.md        Capability mapping + live datapack artifact layout + setup
+docs/GRAND_PRIZE.md Theme 7 trace/audit evidence + judging map
 ```
 
 Design: editorial private-bank aesthetic — warm off-white `#F1F0ED`, near-black
@@ -122,9 +149,10 @@ used exactly once, matched to its section. No fake metrics anywhere.
 ## Honest limitations
 
 - Demo digest is FNV-1a (labelled in UI); production would use SHA-256 + signing.
-- HTTP Meko adapter endpoint paths are isolated for alignment with the Meko API
-  reference once workspace credentials are issued; the in-memory adapter implements
-  the identical interface and passes the same tests.
+- Live Meko persistence is best-effort by design: session state is the demo's source
+  of truth, and a Meko outage degrades to `meko.status: "degraded"` instead of failing
+  the run. Trace/packet artifacts are written to the datapack; the seeded fact table
+  itself is fictional demo data, not records read back from Meko memories.
 - Benchmarks are seeded simulations, clearly labelled — the next step is a pilot
   with real (consented, redacted) finance workflows.
 - Contact submissions are stored in server-instance memory (ephemeral on

@@ -211,6 +211,7 @@ export function sealPacket(s: ScenarioState): ScenarioState {
     trace: [
       ...s.trace,
       { id: "t8", at: now(s), actor: "system", action: "Decision packet sealed", detail: `${packet.id} v${packet.version} · digest ${packet.digest} · every claim source-linked.`, outcome: "approved" },
+      { id: "t9", at: "09:10", actor: "auditor", action: "Audit report generated", detail: "10 trace events (t0–t9) replayable at /audit steps 0–5: every draft, block, approval, promotion, replay, quarantine and seal carries actor, source and outcome — no step needs an agent's word for it.", outcome: "info" },
     ],
   };
 }

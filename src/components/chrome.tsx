@@ -116,8 +116,10 @@ export function Shell({children,darkHero=false}:{children:React.ReactNode;query?
             <FootLink external href="https://github.com/lakhyach/precedent-ledger" label="Repository ↗"/>
             <FootLink external href="https://zancta.tech" label="ZANCTA ↗"/>
             <FootLink external href="https://bergscope.com" label="Bergscope ↗"/>
+            <FootLink external href="https://www.youtube.com/@lakhyajitlabs" label="YouTube ↗"/>
           </div>
           <div><h4>Resources</h4>
+            <FootLink external href="https://youtu.be/_mscRrjwXSQ" label="Demo Video ↗"/>
             <FootLink href="/api" label="API"/>
             <FootLink href="/why-meko" label="Why Meko"/>
             <FootLink href="/audit" label="Audit Replay"/>
